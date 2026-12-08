@@ -1,0 +1,5690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UEH Valley: Chuyến Xe Từ Mekong — Open World 2D</title>
+  <meta name="description" content="UEH Valley: Chuyến Xe Từ Mekong — game thế giới mở 2D chơi trên trình duyệt." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="UEH Valley: Chuyến Xe Từ Mekong" />
+  <meta property="og:description" content="Game thế giới mở 2D: hành trình từ Mekong đến Sài Gòn." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚌%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --wood-dark: #4e2a17;
+  --wood-mid: #7d4727;
+  --wood-light: #b67242;
+  --wood-border: #3a1d0d;
+  --parchment: #fdf4df;
+  --parchment-deep: #f4e2bc;
+  --ink: #2c1e16;
+  --ink-soft: #5c4534;
+  --ueh-teal: #005f69;
+  --ueh-teal-bright: #0d8592;
+  --ueh-orange: #f26f33;
+  --ueh-orange-dark: #c9521c;
+  --gold: #f5b942;
+  --green: #2f9e5b;
+  --red: #d64545;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a2d24;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+}
+
+#game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== STARDEW-INSPIRED WOOD & PARCHMENT UI ==================== */
+.wood-panel {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-deep) 100%);
+  border: 4px solid var(--wood-mid);
+  outline: 2px solid var(--wood-border);
+  box-shadow:
+    inset 0 0 0 2px #fff8e8,
+    inset 0 -3px 0 0 #dec493,
+    0 8px 22px rgba(20, 12, 6, 0.45);
+  border-radius: 12px;
+}
+
+.wood-btn {
+  background: linear-gradient(180deg, #ffe7b8 0%, #eac37f 100%);
+  color: var(--wood-dark);
+  border: 3px solid var(--wood-mid);
+  outline: 1.5px solid var(--wood-border);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 3px 0 var(--wood-dark);
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.wood-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.wood-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 1px 0 var(--wood-dark);
+}
+
+.wood-btn.icon-only {
+  padding: 7px 10px;
+  font-size: 15px;
+}
+
+.primary-btn {
+  background: linear-gradient(180deg, var(--ueh-orange) 0%, var(--ueh-orange-dark) 100%);
+  color: #fff;
+  border: 3px solid #8a310a;
+  border-radius: 11px;
+  padding: 11px 22px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #662205;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.primary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #662205;
+}
+
+.secondary-btn {
+  background: linear-gradient(180deg, var(--ueh-teal-bright) 0%, var(--ueh-teal) 100%);
+  color: #fff;
+  border: 3px solid #003b42;
+  border-radius: 11px;
+  padding: 11px 18px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #00292e;
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.secondary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.danger-btn {
+  background: #fde5e5;
+  color: #a62626;
+  border: 2px solid #d98282;
+  border-radius: 9px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.danger-btn:hover {
+  background: #fbd0d0;
+}
+
+.small-btn {
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+
+/* ==================== TOP-LEFT HUD ==================== */
+#hud-left {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 20;
+  max-width: calc(100vw - 240px);
+}
+
+.player-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#hud-avatar {
+  background: #d8efe9;
+  border: 2.5px solid var(--ueh-teal);
+  border-radius: 8px;
+  image-rendering: pixelated;
+}
+
+.player-name {
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--ueh-teal);
+  line-height: 1.15;
+}
+
+.player-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat-pill {
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid #d5b884;
+  border-radius: 8px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 105px;
+}
+
+.stat-icon {
+  font-size: 16px;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--ink-soft);
+}
+
+.stat-value {
+  font-size: 13px;
+  font-weight: 800;
+  color: #9e5b00;
+}
+
+.stat-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 24px;
+  text-align: right;
+}
+
+.mini-bar {
+  width: 62px;
+  height: 7px;
+  background: #e1cfb0;
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid #b5996c;
+}
+
+.mini-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.mood-fill {
+  background: linear-gradient(90deg, #f29d38, #38b86d);
+}
+
+.xp-fill {
+  background: linear-gradient(90deg, #0d8592, #2ec4b6);
+}
+
+/* ==================== TOP-RIGHT HUD ==================== */
+#hud-right {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 20;
+}
+
+.zone-panel {
+  padding: 8px 13px;
+  min-width: 200px;
+}
+
+.zone-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ueh-teal);
+}
+
+.zone-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ueh-orange);
+  box-shadow: 0 0 0 3px rgba(242, 111, 51, 0.25);
+}
+
+.chest-progress {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.chest-progress strong {
+  color: var(--ueh-orange-dark);
+  font-size: 13px;
+}
+
+.minimap-panel {
+  padding: 6px;
+}
+
+#minimap-canvas {
+  display: block;
+  border-radius: 6px;
+  border: 2px solid var(--wood-mid);
+  background: #2e5938;
+}
+
+.minimap-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.minimap-legend .dot {
+  display: inline-block;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  margin-right: 2px;
+  vertical-align: middle;
+}
+
+.dot-player { background: #ffffff; border: 1.5px solid #005f69; }
+.dot-npc { background: #ff595e; }
+.dot-chest { background: #ffca3a; }
+.dot-pet { background: #ff9f1c; }
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.badge {
+  background: var(--ueh-orange);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+
+/* ==================== INTERACTION PROMPT & BOTTOM BAR ==================== */
+#interact-prompt {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(34, 21, 13, 0.92);
+  color: #fff8e8;
+  border: 2.5px solid var(--gold);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 25;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  animation: floatPrompt 1.3s ease-in-out infinite;
+  cursor: pointer;
+}
+
+@keyframes floatPrompt {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -4px); }
+}
+
+.key-cap {
+  background: var(--gold);
+  color: #2b1808;
+  font-family: 'Chakra Petch', monospace;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  box-shadow: 0 2px 0 #a37010;
+}
+
+#controls-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(28, 22, 16, 0.74);
+  color: #f6ead4;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 15;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+
+#controls-bar .sep {
+  opacity: 0.45;
+}
+
+/* ==================== TOASTS (BOTTOM-SAFE, ZERO HUD OVERLAP) ==================== */
+#toast-container {
+  position: absolute;
+  bottom: 102px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.toast {
+  background: linear-gradient(180deg, #006f7a, #004e57);
+  color: #fff;
+  border: 2.5px solid #ffd166;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  animation: toastIn 0.25s ease, toastOut 0.3s ease 3.2s forwards;
+  text-align: center;
+  max-width: 90vw;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ==================== TITLE SCREEN & CHARACTER CREATOR ==================== */
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 24, 20, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 50;
+}
+
+.title-card {
+  width: min(680px, 96vw);
+  padding: 20px 24px;
+  text-align: center;
+  max-height: 95vh;
+  overflow-y: auto;
+}
+
+.title-ribbon {
+  display: inline-block;
+  background: var(--ueh-teal);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.game-title {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 700;
+  color: var(--ueh-teal);
+  text-shadow: 2px 3px 0 #f8d493;
+  letter-spacing: 2px;
+  line-height: 1.05;
+}
+
+.game-subtitle {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ueh-orange-dark);
+  margin: 3px 0 14px;
+}
+
+.creator-grid {
+  display: grid;
+  grid-template-columns: 175px 1fr;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 2.5px solid #d5b884;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.creator-preview-box {
+  background: radial-gradient(circle at 50% 45%, #fffdf7, #cbe8dc);
+  border: 3px solid var(--wood-mid);
+  border-radius: 11px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#creator-preview {
+  width: 116px;
+  height: 116px;
+  image-rendering: pixelated;
+}
+
+.preview-name-tag {
+  background: var(--ueh-teal);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  max-width: 154px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.creator-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.creator-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.creator-row label, .creator-sub label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--wood-dark);
+}
+
+#input-player-name {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 2px solid #c5a16a;
+  background: #fffdf7;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+  user-select: text;
+}
+
+#input-player-name:focus {
+  border-color: var(--ueh-teal);
+  box-shadow: 0 0 0 3px rgba(0, 95, 105, 0.16);
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.seg-group.four-col {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.seg-btn {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 2px solid #c9a774;
+  background: #fff9ec;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.seg-btn:hover {
+  border-color: var(--ueh-orange);
+}
+
+.seg-btn.active {
+  background: var(--ueh-teal);
+  color: #fff;
+  border-color: #003e45;
+  box-shadow: 0 2px 0 #003137;
+}
+
+.creator-row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.creator-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.swatch-group {
+  display: flex;
+  gap: 7px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  outline: 2px solid #b99968;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.1);
+}
+
+.swatch.active {
+  outline: 3px solid var(--ueh-orange);
+  transform: scale(1.12);
+}
+
+.title-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.title-footer {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c5e44;
+}
+
+/* ==================== DIALOGUE BOX ==================== */
+.dialogue-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 16, 14, 0.34);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px 16px 30px;
+  z-index: 45;
+}
+
+.dialogue-box {
+  width: min(760px, 96vw);
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 16px;
+  animation: slideUp 0.18s ease-out;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dialogue-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.portrait-frame {
+  width: 98px;
+  height: 98px;
+  background: radial-gradient(circle at 50% 35%, #fff9eb, #d7e8dc);
+  border: 4px solid var(--wood-mid);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 2px #fff;
+  margin-bottom: 6px;
+}
+
+#dialogue-portrait {
+  width: 88px;
+  height: 88px;
+  image-rendering: pixelated;
+}
+
+.speaker-name {
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--ueh-teal);
+  line-height: 1.25;
+}
+
+.speaker-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.dialogue-right {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dialogue-zone-tag {
+  align-self: flex-start;
+  background: #e5f3f2;
+  color: var(--ueh-teal);
+  border: 1.5px solid #9ad0d4;
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.dialogue-text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  min-height: 44px;
+  user-select: text;
+}
+
+.dialogue-feedback {
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+  user-select: text;
+}
+
+.dialogue-feedback.good {
+  background: #e3f7eb;
+  border: 2px solid #59b97e;
+  color: #165933;
+}
+
+.dialogue-feedback.warn {
+  background: #fff0e0;
+  border: 2px solid #e69249;
+  color: #7c3807;
+}
+
+.dialogue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.choice-btn {
+  text-align: left;
+  background: #fffaf0;
+  border: 2.5px solid #c9a166;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.12s ease;
+}
+
+.choice-btn:hover {
+  background: #fff1d4;
+  border-color: var(--ueh-orange);
+  transform: translateX(4px);
+}
+
+.choice-letter {
+  background: var(--ueh-teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialogue-continue-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+  min-height: 38px;
+}
+
+.dialogue-continue-row.invisible {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==================== CHEST MODAL ==================== */
+.chest-card {
+  width: min(610px, 96vw);
+  padding: 20px 22px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.chest-burst {
+  text-align: center;
+  font-size: 36px;
+  margin-bottom: 4px;
+  animation: popChest 0.45s cubic-bezier(0.22, 1.4, 0.5, 1);
+}
+
+@keyframes popChest {
+  0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.chest-card .title-ribbon {
+  display: table;
+  margin: 0 auto 8px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ueh-teal);
+}
+
+.chest-card .modal-title {
+  text-align: center;
+}
+
+.chest-summary {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 5px 0 12px;
+  line-height: 1.45;
+}
+
+.chest-tips-box, .chest-links-box {
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid #d5b884;
+  border-radius: 10px;
+  padding: 11px 13px;
+  margin-bottom: 10px;
+}
+
+.chest-tips-box h4, .chest-links-box h4 {
+  font-size: 13px;
+  color: var(--wood-dark);
+  margin-bottom: 7px;
+}
+
+.chest-tips-box ul {
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  user-select: text;
+}
+
+.chest-tips-box li + li {
+  margin-top: 4px;
+}
+
+.links-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ueh-link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: #edf8f8;
+  border: 2px solid #7fc2c8;
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+.ueh-link-card:hover {
+  background: #dbf2f2;
+  border-color: var(--ueh-teal);
+  transform: translateY(-1px);
+}
+
+.ueh-link-title {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ueh-teal);
+}
+
+.ueh-link-desc {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.ueh-link-url {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ueh-orange-dark);
+  margin-top: 2px;
+}
+
+.ueh-link-go {
+  background: var(--ueh-teal);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.modal-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.saved-note {
+  font-size: 12.5px;
+  color: var(--green);
+}
+
+/* ==================== HANDBOOK & QUEST MODALS ==================== */
+.handbook-card {
+  width: min(740px, 96vw);
+  max-height: 90vh;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #d3b27e;
+  margin-bottom: 10px;
+}
+
+.modal-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin-top: 3px;
+}
+
+.handbook-body, .quest-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.handbook-entry {
+  background: rgba(255, 255, 255, 0.76);
+  border: 2px solid #d5b884;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.handbook-entry.locked {
+  opacity: 0.68;
+  background: rgba(235, 223, 198, 0.6);
+}
+
+.handbook-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.handbook-entry-title {
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--ueh-teal);
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.status-pill.open { background: #d8f3e3; color: #166534; }
+.status-pill.ready { background: #fff0c2; color: #9a5b00; }
+.status-pill.lock { background: #eadbc0; color: #6e5235; }
+
+.quest-zone-card {
+  background: rgba(255, 255, 255, 0.78);
+  border: 2px solid #d5b884;
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.quest-npc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  padding: 5px 0;
+  border-top: 1px solid #ecdcb9;
+}
+
+/* ==================== HELP & ENDING MODALS ==================== */
+.help-card {
+  width: min(520px, 95vw);
+  padding: 18px 20px;
+}
+
+.help-list {
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.help-list li + li {
+  margin-top: 6px;
+}
+
+.help-list code {
+  background: #efe0bf;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.ending-card {
+  width: min(620px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 22px 24px;
+  text-align: center;
+}
+
+.rank-badge {
+  display: inline-block;
+  margin: 8px 0;
+  background: linear-gradient(180deg, #ffe285, #f5b942);
+  color: #4a2800;
+  border: 3px solid #a66a00;
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.ending-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.ending-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.end-stat {
+  background: rgba(255, 255, 255, 0.78);
+  border: 2px solid #d5b884;
+  border-radius: 10px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.end-stat strong {
+  font-size: 15px;
+  color: var(--ueh-teal);
+}
+
+.ending-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.quick-link-pill {
+  background: #edf8f8;
+  border: 1.5px solid #7fc2c8;
+  color: var(--ueh-teal);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.quick-link-pill:hover {
+  background: #d5f0f0;
+}
+
+.ending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ==================== MOBILE CONTROLS ==================== */
+#mobile-controls {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.dpad {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 4px;
+}
+
+.dpad-btn {
+  background: rgba(45, 27, 14, 0.75);
+  color: #fff3d6;
+  border: 2px solid #d49d62;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dpad-btn.up { grid-column: 2; grid-row: 1; }
+.dpad-btn.left { grid-column: 1; grid-row: 2; }
+.dpad-btn.right { grid-column: 3; grid-row: 2; }
+.dpad-btn.down { grid-column: 2; grid-row: 3; }
+
+.mobile-action-btn {
+  pointer-events: auto;
+  background: linear-gradient(180deg, var(--ueh-orange), var(--ueh-orange-dark));
+  color: #fff;
+  border: 3px solid #6b2204;
+  border-radius: 999px;
+  padding: 14px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 760px) {
+  .creator-grid {
+    grid-template-columns: 1fr;
+  }
+  .seg-group.four-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ending-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dialogue-box {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+  .dialogue-left {
+    flex-direction: row;
+    text-align: left;
+    gap: 12px;
+  }
+  .portrait-frame {
+    width: 66px;
+    height: 66px;
+    margin-bottom: 0;
+  }
+  #dialogue-portrait {
+    width: 58px;
+    height: 58px;
+  }
+  #controls-bar {
+    display: none;
+  }
+  .minimap-panel {
+    display: none;
+  }
+  #hud-left {
+    max-width: calc(100vw - 28px);
+    padding: 8px 10px;
+  }
+  #hud-right {
+    top: auto;
+    bottom: 14px;
+    right: 14px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Main 2D Open-World Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top-Left HUD: Player Card & 3 Survival Stats -->
+    <header id="hud-left" class="wood-panel hidden">
+      <div class="player-badge">
+        <canvas id="hud-avatar" width="46" height="46"></canvas>
+        <div class="player-meta">
+          <div id="hud-player-name" class="player-name">Bé Út Mekong</div>
+          <div id="hud-player-tag" class="player-tag">UEH Vĩnh Long → TP.HCM</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill stat-money" title="Ngân sách sinh viên">
+          <span class="stat-icon">💰</span>
+          <div class="stat-content">
+            <span class="stat-label">Ví tiền</span>
+            <span id="stat-money-val" class="stat-value">3.000k</span>
+          </div>
+        </div>
+        <div class="stat-pill stat-mood" title="Tinh thần & Năng lượng">
+          <span class="stat-icon">⚡</span>
+          <div class="stat-content">
+            <span class="stat-label">Tinh thần</span>
+            <div class="mini-bar"><div id="stat-mood-bar" class="mini-bar-fill mood-fill" style="width:80%"></div></div>
+          </div>
+          <span id="stat-mood-val" class="stat-num">80</span>
+        </div>
+        <div class="stat-pill stat-xp" title="Độ Thạo Phố UEH">
+          <span class="stat-icon">🧭</span>
+          <div class="stat-content">
+            <span class="stat-label">Thạo phố</span>
+            <div class="mini-bar"><div id="stat-xp-bar" class="mini-bar-fill xp-fill" style="width:0%"></div></div>
+          </div>
+          <span id="stat-xp-val" class="stat-num">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top-Right HUD: Zone Banner, Chest Counter, Minimap & Action Buttons -->
+    <aside id="hud-right" class="hidden">
+      <div class="wood-panel zone-panel">
+        <div class="zone-header">
+          <span class="zone-dot"></span>
+          <span id="zone-name">Bến Xe Miền Tây</span>
+        </div>
+        <div class="chest-progress">
+          <span>🧰 Rương Kinh Nghiệm:</span>
+          <strong id="chest-count">0 / 5</strong>
+        </div>
+      </div>
+
+      <div class="wood-panel minimap-panel">
+        <canvas id="minimap-canvas" width="184" height="134"></canvas>
+        <div class="minimap-legend">
+          <span><i class="dot dot-player"></i>Bạn</span>
+          <span><i class="dot dot-npc"></i>NPC</span>
+          <span><i class="dot dot-chest"></i>Rương</span>
+          <span><i class="dot dot-pet"></i>Thú cưng</span>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button id="btn-handbook" class="wood-btn" title="Sổ Tay Link UEH (Phím B)">
+          📖 Sổ Tay <span id="handbook-badge" class="badge">0</span>
+        </button>
+        <button id="btn-quest" class="wood-btn" title="Hành Trình & Chỉ Đường (Phím Q)">
+          🗺️ Hành Trình
+        </button>
+        <button id="btn-sound" class="wood-btn icon-only" title="Bật/Tắt nhạc nền">🔊</button>
+        <button id="btn-help" class="wood-btn icon-only" title="Hướng dẫn">❓</button>
+      </div>
+    </aside>
+
+    <!-- Bottom-Center Controls Hint & Interaction Prompt -->
+    <div id="interact-prompt" class="hidden">
+      <span class="key-cap">E</span>
+      <span id="interact-text">Nói chuyện</span>
+    </div>
+
+    <div id="controls-bar" class="hidden">
+      <span><b>WASD / ↑↓←→</b> hoặc <b>Click đất</b> để đi</span>
+      <span class="sep">•</span>
+      <span><b>E / Click NPC, Rương, Chó Mèo</b> tương tác</span>
+      <span class="sep">•</span>
+      <span><b>B</b> Sổ Tay UEH</span>
+    </div>
+
+    <!-- Mobile / Touch D-Pad Controls -->
+    <div id="mobile-controls" class="hidden">
+      <div class="dpad">
+        <button class="dpad-btn up" data-dir="up">▲</button>
+        <button class="dpad-btn left" data-dir="left">◀</button>
+        <button class="dpad-btn right" data-dir="right">▶</button>
+        <button class="dpad-btn down" data-dir="down">▼</button>
+      </div>
+      <button id="mobile-interact" class="mobile-action-btn">💬 Tương tác</button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container"></div>
+
+    <!-- ==================== TITLE & CHARACTER CREATOR SCREEN ==================== -->
+    <div id="title-screen" class="overlay-backdrop">
+      <div class="title-card wood-panel">
+        <div class="title-ribbon">UEH MEKONG → TP.HCM · OPEN WORLD 2D</div>
+        <h1 class="game-title">UEH VALLEY</h1>
+        <p class="game-subtitle">Chuyến Xe Từ Mekong Đến Sài Gòn</p>
+
+        <!-- Interactive Character Creator -->
+        <div class="creator-grid">
+          <div class="creator-preview-box">
+            <canvas id="creator-preview" width="128" height="128"></canvas>
+            <div id="creator-name-badge" class="preview-name-tag">Bé Út Mekong</div>
+            <div class="preview-hint">🐾 Sẵn sàng lên phố!</div>
+          </div>
+
+          <div class="creator-controls">
+            <div class="creator-row">
+              <label for="input-player-name">✏️ Tên nhân vật</label>
+              <input id="input-player-name" type="text" maxlength="18" placeholder="Nhập tên của bạn..." value="Bé Út Mekong" />
+            </div>
+
+            <div class="creator-row">
+              <label>👤 Giới tính</label>
+              <div class="seg-group" id="gender-group">
+                <button type="button" class="seg-btn active" data-gender="female">👩 Nữ</button>
+                <button type="button" class="seg-btn" data-gender="male">👨 Nam</button>
+              </div>
+            </div>
+
+            <div class="creator-row-inline">
+              <div class="creator-sub">
+                <label>👕 Màu áo</label>
+                <div class="swatch-group" id="shirt-group">
+                  <button type="button" class="swatch active" data-shirt="#00737f" style="background:#00737f" title="Xanh UEH"></button>
+                  <button type="button" class="swatch" data-shirt="#f26f33" style="background:#f26f33" title="Cam năng động"></button>
+                  <button type="button" class="swatch" data-shirt="#2f9e5b" style="background:#2f9e5b" title="Xanh lá"></button>
+                  <button type="button" class="swatch" data-shirt="#6c5ce7" style="background:#6c5ce7" title="Tím pastel"></button>
+                  <button type="button" class="swatch" data-shirt="#f5b942" style="background:#f5b942" title="Vàng nắng"></button>
+                </div>
+              </div>
+
+              <div class="creator-sub">
+                <label>💇 Màu tóc</label>
+                <div class="swatch-group" id="hair-group">
+                  <button type="button" class="swatch active" data-hair="#2c1e18" style="background:#2c1e18" title="Đen nâu"></button>
+                  <button type="button" class="swatch" data-hair="#6b3e26" style="background:#6b3e26" title="Nâu hạt dẻ"></button>
+                  <button type="button" class="swatch" data-hair="#b57636" style="background:#b57636" title="Nâu vàng"></button>
+                  <button type="button" class="swatch" data-hair="#4a5568" style="background:#4a5568" title="Xám khói"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="creator-row">
+              <label>✨ Phụ kiện (Gia vị)</label>
+              <div class="seg-group four-col" id="acc-group">
+                <button type="button" class="seg-btn active" data-acc="none">Không</button>
+                <button type="button" class="seg-btn" data-acc="glasses">👓 Kính</button>
+                <button type="button" class="seg-btn" data-acc="cap">🧢 Mũ</button>
+                <button type="button" class="seg-btn" data-acc="headphones">🎧 Tai nghe</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="title-buttons">
+          <button id="btn-start-game" class="primary-btn">🚌 Bắt Đầu Hành Trình Mới</button>
+          <button id="btn-continue-game" class="secondary-btn hidden">▶️ Tiếp Tục Hành Trình Cũ</button>
+        </div>
+        <div class="title-footer">
+          Khám phá bản đồ mở · Trò chuyện NPC & vuốt ve chó mèo · Mở 5 Rương Kinh Nghiệm gắn link UEH thật
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== DIALOGUE MODAL (STARDEW STYLE) ==================== -->
+    <div id="dialogue-modal" class="dialogue-backdrop hidden">
+      <div class="dialogue-box wood-panel">
+        <div class="dialogue-left">
+          <div class="portrait-frame">
+            <canvas id="dialogue-portrait" width="96" height="96"></canvas>
+          </div>
+          <div id="dialogue-speaker" class="speaker-name">Nhân vật</div>
+          <div id="dialogue-role" class="speaker-role">Vai trò</div>
+        </div>
+        <div class="dialogue-right">
+          <div id="dialogue-tag" class="dialogue-zone-tag">Khu vực</div>
+          <div id="dialogue-text" class="dialogue-text"></div>
+          <div id="dialogue-feedback" class="dialogue-feedback hidden"></div>
+          <div id="dialogue-choices" class="dialogue-choices"></div>
+          <div id="dialogue-continue-row" class="dialogue-continue-row invisible">
+            <button id="btn-dialogue-next" class="primary-btn small-btn">Tiếp tục ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== EXPERIENCE CHEST MODAL ==================== -->
+    <div id="chest-modal" class="overlay-backdrop hidden">
+      <div class="chest-card wood-panel">
+        <div class="chest-burst">✨ 🧰 ✨</div>
+        <div id="chest-badge-label" class="title-ribbon">RƯƠNG KINH NGHIỆM ĐÃ MỞ</div>
+        <h2 id="chest-title" class="modal-title">Tên Rương</h2>
+        <p id="chest-summary" class="chest-summary"></p>
+
+        <div class="chest-tips-box">
+          <h4>📌 Bí Kíp Nhanh Cho Tân Binh</h4>
+          <ul id="chest-tips-list"></ul>
+        </div>
+
+        <div class="chest-links-box">
+          <h4>🔗 Link Chính Thống UEH</h4>
+          <div id="chest-links-list" class="links-grid"></div>
+        </div>
+
+        <div class="modal-footer-row">
+          <span class="saved-note">✅ Đã lưu vào <b>Sổ Tay (Phím B)</b></span>
+          <button id="btn-close-chest" class="primary-btn small-btn">Cất vào Balo & Đi Tiếp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SURVIVAL HANDBOOK MODAL ==================== -->
+    <div id="handbook-modal" class="overlay-backdrop hidden">
+      <div class="handbook-card wood-panel">
+        <div class="modal-header-bar">
+          <div>
+            <h2 class="modal-title">📖 Sổ Tay Sinh Tồn UEH</h2>
+            <p class="modal-subtitle">Tổng hợp nhanh bí kíp & link chính thống từ 5 Rương Kinh Nghiệm.</p>
+          </div>
+          <button id="btn-close-handbook" class="wood-btn icon-only">✖</button>
+        </div>
+        <div id="handbook-body" class="handbook-body"></div>
+      </div>
+    </div>
+
+    <!-- ==================== QUEST / WORLD MAP MODAL ==================== -->
+    <div id="quest-modal" class="overlay-backdrop hidden">
+      <div class="handbook-card wood-panel">
+        <div class="modal-header-bar">
+          <div>
+            <h2 class="modal-title">🗺️ Nhật Ký Hành Trình UEH Valley</h2>
+            <p class="modal-subtitle">Bấm <b>🧭 Chỉ đường</b> để bật mũi tên dẫn thẳng tới từng khu vực!</p>
+          </div>
+          <button id="btn-close-quest" class="wood-btn icon-only">✖</button>
+        </div>
+        <div id="quest-body" class="quest-body"></div>
+        <div class="modal-footer-row">
+          <button id="btn-reset-save" class="danger-btn">🔄 Tạo Lại Nhân Vật / Chơi Lại</button>
+          <button id="btn-close-quest-2" class="primary-btn small-btn">Đóng & Khám Phá Tiếp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HELP MODAL ==================== -->
+    <div id="help-modal" class="overlay-backdrop hidden">
+      <div class="help-card wood-panel">
+        <div class="modal-header-bar">
+          <h2 class="modal-title">❓ Cách Chơi Nhanh</h2>
+          <button id="btn-close-help" class="wood-btn icon-only">✖</button>
+        </div>
+        <ul class="help-list">
+          <li><b>Di chuyển:</b> Dùng <code>WASD</code>, phím mũi tên, hoặc <b>click trực tiếp trên bản đồ</b>.</li>
+          <li><b>Tương tác:</b> Lại gần NPC (dấu <b>!</b>), Rương hoặc Chó/Mèo rồi bấm <code>E</code> / <code>Space</code> hoặc <b>click trực tiếp</b>.</li>
+          <li><b>Mở Rương Kinh Nghiệm:</b> Xong câu hỏi mỗi khu để mở Rương lấy Bí kíp & Link UEH chính thống.</li>
+          <li><b>Sổ Tay (<code>B</code>) & Chỉ Đường (<code>Q</code>):</b> Xem lại link UEH bất cứ lúc nào hoặc bật la bàn dẫn đường.</li>
+        </ul>
+        <div class="modal-footer-row" style="justify-content:flex-end;">
+          <button id="btn-close-help-2" class="primary-btn small-btn">Đi Thôi!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== COMPLETION / CERTIFICATE MODAL ==================== -->
+    <div id="ending-modal" class="overlay-backdrop hidden">
+      <div class="ending-card wood-panel">
+        <div class="title-ribbon">🎉 CHÚC MỪNG HOÀN THÀNH HÀNH TRÌNH 🎉</div>
+        <h2 id="ending-cert-title" class="modal-title">Chứng Nhận Tân Binh Phố Thị UEH</h2>
+        <div id="ending-rank-badge" class="rank-badge">🏆 Thổ Địa UEH Tương Lai</div>
+        <p id="ending-desc" class="ending-desc"></p>
+        <div class="ending-stats">
+          <div class="end-stat"><span>💰 Ví tiền còn lại</span><strong id="end-money"></strong></div>
+          <div class="end-stat"><span>⚡ Tinh thần</span><strong id="end-mood"></strong></div>
+          <div class="end-stat"><span>🧭 Độ Thạo Phố</span><strong id="end-xp"></strong></div>
+          <div class="end-stat"><span>🧰 Rương đã mở</span><strong>5 / 5</strong></div>
+        </div>
+        <div id="ending-quick-links" class="ending-quick-links"></div>
+        <div class="ending-actions">
+          <button id="btn-ending-handbook" class="primary-btn small-btn">📖 Mở Chi Tiết Sổ Tay UEH</button>
+          <button id="btn-ending-explore" class="secondary-btn small-btn">🚶 Dạo Chơi Với Chó Mèo Tiếp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script>
+/* ===== js/data.js ===== */
+/* ============================================================================
+ * UEH VALLEY: CHUYẾN XE TỪ MEKONG — CONCISE, PUNCHY UEH DATA (96x70 OPEN WORLD)
+ * - Ngắn gọn, vui nhộn, dễ đọc lướt (~50% ngắn hơn, vẫn trọn thông tin chính thống UEH)
+ * - Hỗ trợ {name} để NPC gọi tên nhân vật người chơi tự đặt!
+ * ============================================================================ */
+
+window.GAME_DATA = {
+  world: {
+    cols: 96,
+    rows: 70,
+    tileSize: 32,
+    spawn: { x: 13.5, y: 57.5 }
+  },
+
+  zones: [
+    {
+      id: "bus_station",
+      name: "Bến Xe Miền Tây",
+      subtitle: "Bước xuống xe Vĩnh Long → TP.HCM",
+      bounds: { x1: 0, y1: 45, x2: 29, y2: 61 },
+      color: "#e67e22",
+      chestId: "chest_bus",
+      requiredNpcs: ["chu_tu", "bac_sau"]
+    },
+    {
+      id: "housing",
+      name: "Phố Trọ & Ký Túc Xá UEH",
+      subtitle: "An cư an toàn, né cò trọ ảo",
+      bounds: { x1: 0, y1: 0, x2: 29, y2: 44 },
+      color: "#d35400",
+      chestId: "chest_housing",
+      requiredNpcs: ["ti_co", "co_mai"]
+    },
+    {
+      id: "campus",
+      name: "Quảng Trường UEH (A · B · N)",
+      subtitle: "Cơ sở học, Portal & Smart Library",
+      bounds: { x1: 30, y1: 23, x2: 65, y2: 44 },
+      color: "#005f69",
+      chestId: "chest_campus",
+      requiredNpcs: ["chi_vy", "co_hien", "anh_minh"]
+    },
+    {
+      id: "career",
+      name: "Phố Việc Làm & Hướng Nghiệp",
+      subtitle: "Việc uy tín UEH · Tránh bẫy lừa đảo",
+      bounds: { x1: 66, y1: 45, x2: 95, y2: 61 },
+      color: "#2980b9",
+      chestId: "chest_career",
+      requiredNpcs: ["hr_la", "chi_lan"]
+    },
+    {
+      id: "community",
+      name: "Công Viên CLB & Vườn An Yên",
+      subtitle: "Đoàn–Hội UEH & Tư vấn tâm lý DSA",
+      bounds: { x1: 30, y1: 0, x2: 95, y2: 22 },
+      color: "#27ae60",
+      chestId: "chest_life",
+      requiredNpcs: ["tuan_kiet", "chi_thao"]
+    },
+    {
+      id: "campus_n",
+      name: "Cơ Sở N · Green Campus",
+      subtitle: "Sân thể thao & không gian xanh UEH",
+      bounds: { x1: 66, y1: 23, x2: 95, y2: 44 },
+      color: "#16a085",
+      chestId: null,
+      requiredNpcs: []
+    },
+    {
+      id: "canal_food",
+      name: "Phố Ăn Vặt & Bờ Kênh Mekong",
+      subtitle: "Căn tin, Hội quán Đồng hương & bờ kênh",
+      bounds: { x1: 30, y1: 45, x2: 65, y2: 69 },
+      color: "#e67e22",
+      chestId: null,
+      requiredNpcs: []
+    }
+  ],
+
+  introDialogue: {
+    speaker: "{name}",
+    role: "SV năm cuối UEH Mekong (KSV)",
+    zone: "Bến Xe Miền Tây — Ngày 1 tại Sài Gòn",
+    portrait: "player",
+    lines: [
+      "Tạm biệt Vĩnh Long, chào Sài Gòn! Mình là {name}, vừa bước xuống xe tại Bến xe Miền Tây cho năm cuối luân chuyển campus UEH!",
+      "Dạo quanh thị trấn UEH Valley, trò chuyện NPC (dấu ! vàng), vuốt ve chó mèo và mở đủ 5 Rương Kinh Nghiệm gắn link UEH thật nhé!"
+    ]
+  },
+
+  signs: [
+    {
+      x: 22, y: 47,
+      title: "Biển Chỉ Đường Bến Xe",
+      text: "⬆️ Bắc: Phố Trọ & KTX UEH\n➡️ Đông: Phố Ăn Vặt Bờ Kênh · Campus UEH · Phố Việc Làm"
+    },
+    {
+      x: 25, y: 17,
+      title: "Bảng Tin Khu Trọ",
+      text: "📌 KHÔNG chuyển cọc online khi chưa xem phòng thật!\nTra cứu KTX UEH chính thức tại: kytucxa.ueh.edu.vn"
+    },
+    {
+      x: 35, y: 39,
+      title: "Sơ Đồ Cơ Sở UEH",
+      text: "🏛️ Cơ sở A: 59C Nguyễn Đình Chiểu (Q.3) · DSA A.016\n🏢 Cơ sở B: 279 Nguyễn Tri Phương (Q.10) · DSA B1.111\n🌿 Cơ sở N: Nguyễn Văn Linh (Bình Chánh) · DSA N1.201"
+    },
+    {
+      x: 72, y: 50,
+      title: "Cột Điện Tờ Rơi",
+      text: "📄 'VIỆC NHẸ 500K/BUỔI — ĐÓNG CỌC 350K NHẬN VIỆC LIỀN'...\n⚠️ Coi chừng lừa đảo! Ghé Quầy Việc Làm UEH kế bên ngay."
+    },
+    {
+      x: 35, y: 18,
+      title: "Công Viên Kết Nối",
+      text: "🎸 Trái: Ngày hội CLB (youth.ueh.edu.vn)\n🪷 Giữa: Ao Sen Mekong & Rương #5\n🍵 Phải: Vườn An Yên — Tham vấn tâm lý 1:1 (DSA)"
+    },
+    {
+      x: 71, y: 35,
+      title: "UEH Green Campus — Cơ Sở N",
+      text: "🌿 Cơ sở Nguyễn Văn Linh · Sân bóng rổ & Vườn Xanh!\n🚌 UEH Shuttle Bus chạy thẳng tới đây chỉ ~5.000đ/lượt."
+    },
+    {
+      x: 49, y: 58,
+      title: "Bờ Kênh Hoàng Hôn",
+      text: "🌊 Góc thư giãn đậm chất miền Tây giữa Sài Gòn.\n☕ Phía trên có Căn tin UEH & Hội quán Đồng hương Mekong!"
+    }
+  ],
+
+  npcs: [
+    // ==================== Z1: BẾN XE MIỀN TÂY ====================
+    {
+      id: "chu_tu",
+      name: "Chú Tư Xe Ôm",
+      role: "Xe ôm tự do cổng bến xe",
+      zoneId: "bus_station",
+      x: 16, y: 55,
+      style: "driver",
+      greeting: "Ê {name} mới từ Vĩnh Long lên hả? Lên chú chở thẳng về Q.10 gần UEH cho, lấy giá hữu nghị 250k thôi!",
+      question: "Mới xuống Bến xe Miền Tây, bạn xử lý lời mời 250k này sao?",
+      choices: [
+        {
+          label: "💰 Lên đi luôn cho lẹ kẻo nắng!",
+          outcome: "warn",
+          money: -250,
+          mood: -10,
+          xp: 10,
+          reply: "Ối dồi ôi! Tới nơi mở app thấy xe công nghệ có ~75k, xe buýt có 6k! Coi như học phí ngày đầu nhé {name}!",
+          lesson: "Luôn check giá trên app đặt xe hoặc ra trạm xe buýt chính thức trong bến."
+        },
+        {
+          label: "📱 Mở app kiểm tra giá hoặc ra trạm xe buýt trong bến.",
+          outcome: "good",
+          money: 0,
+          mood: 6,
+          xp: 25,
+          reply: "Chú Tư cười khà khà: 'Tân binh UEH Mekong tỉnh táo ghê! Qua hỏi Bác Sáu bảo vệ phía trên tuyến buýt nha!'",
+          lesson: "Kiểm tra giá minh bạch trên app / đi xe buýt giúp tiết kiệm ngay từ ngày đầu."
+        },
+        {
+          label: "🍊 Trả giá đúng giá app (~70k) kèm nụ cười miền Tây!",
+          outcome: "good",
+          money: -70,
+          mood: 10,
+          xp: 20,
+          reply: "Chú Tư cười khoái chí: 'Dễ thương dữ! Thôi chú lấy đúng 70k chở {name} đi nhập học cho suôn sẻ!'",
+          lesson: "Nắm rõ giá thị trường giúp thương lượng an toàn mà vẫn vui vẻ."
+        }
+      ],
+      afterTalk: "Nhớ ghé Bác Sáu Bảo Vệ phía trên nghe bí kíp đi UEH Shuttle Bus nha {name}!"
+    },
+    {
+      id: "bac_sau",
+      name: "Bác Sáu Bảo Vệ",
+      role: "Trạm xe buýt Bến xe",
+      zoneId: "bus_station",
+      x: 23, y: 51,
+      style: "guard",
+      greeting: "Chào {name}! Học ở Cơ sở N (Nguyễn Văn Linh) xa trung tâm lắm, con biết cách đi UEH Shuttle Bus chưa?",
+      question: "Cách đặt vé và xem lịch chạy UEH Shuttle Bus chính thức là gì?",
+      choices: [
+        {
+          label: "🙋 Đứng vẫy tay đại ngoài đường lớn.",
+          outcome: "warn",
+          money: -30,
+          mood: -8,
+          xp: 12,
+          reply: "Bác Sáu cười: 'Vẫy vậy là trễ học đó con! Shuttle Bus đón đúng trạm cố định và đặt vé trước trên app!'",
+          lesson: "UEH Shuttle Bus đón tại trạm cố định (Cơ sở B, KTX, Hồ Con Rùa...) và đặt vé trên app."
+        },
+        {
+          label: "📲 Tải app 'UEH Shuttle Bus' đặt chỗ, chọn tuyến & thanh toán online (~5k/lượt).",
+          outcome: "good",
+          money: 0,
+          mood: 8,
+          xp: 30,
+          reply: "Chuẩn quá {name}! Xe máy lạnh 29–45 chỗ, đón ngay Cơ sở B & KTX chạy thẳng Cơ sở N — vừa rẻ vừa xanh!",
+          lesson: "Dùng app 'UEH Shuttle Bus' & xem thông báo lịch chạy mới nhất tại dsa.ueh.edu.vn."
+        },
+        {
+          label: "📝 Nộp đơn giấy lên trường trước 1 tháng.",
+          outcome: "warn",
+          money: 0,
+          mood: -5,
+          xp: 12,
+          reply: "UEH chuyển đổi số rồi con ơi! Chỉ cần mở app UEH Shuttle Bus đặt/hủy chuyến trong 10 giây!",
+          lesson: "Mọi thao tác đặt/hủy chuyến UEH Shuttle Bus đều thực hiện nhanh trên app di động."
+        }
+      ],
+      afterTalk: "Mở Rương Kinh Nghiệm #1 phát sáng góc bến xe rồi lên phía Bắc tìm chỗ ở nha {name}!"
+    },
+
+    // ==================== Z2: KHU PHỐ TRỌ & KÝ TÚC XÁ ====================
+    {
+      id: "ti_co",
+      name: "Anh Tí Cò Trọ",
+      role: "Môi giới phòng 'siêu tốc'",
+      zoneId: "housing",
+      x: 22, y: 14,
+      style: "broker",
+      greeting: "Psst {name}! Studio máy lạnh sát Cơ sở B chỉ 1,5 triệu/tháng! Chuyển cọc online 1 triệu trong 10 phút kẻo mất!",
+      question: "Phòng đẹp giá rẻ bất thường lại hối chuyển cọc gấp — bạn chọn gì?",
+      choices: [
+        {
+          label: "💸 Chuyển cọc 1 triệu giữ phòng ngay!",
+          outcome: "warn",
+          money: -1000,
+          mood: -20,
+          xp: 15,
+          reply: "Cạch! Chuyển xong ảnh chặn số luôn, địa chỉ tới nơi là... tiệm sửa xe! Dính bẫy cò trọ ảo rồi!",
+          lesson: "KHÔNG chuyển cọc online khi chưa xem phòng trực tiếp, gặp chủ nhà & đọc rõ hợp đồng."
+        },
+        {
+          label: "🛡️ Từ chối! Xem phòng thật, kiểm tra hợp đồng hoặc hỏi KTX/DSA UEH.",
+          outcome: "good",
+          money: 0,
+          mood: 10,
+          xp: 30,
+          reply: "Anh Tí chột dạ chuồn mất! Quá tỉnh táo {name} ơi — qua đường gặp Cô Mai (Quầy DSA) xem thông tin KTX nhé!",
+          lesson: "Checklist thuê trọ: Xem phòng thật · Kiểm tra giá điện/nước, PCCC · Ký hợp đồng rõ ràng."
+        },
+        {
+          label: "🤝 Rủ bạn góp cọc một nửa (500k) cho đỡ lỗ.",
+          outcome: "warn",
+          money: -500,
+          mood: -12,
+          xp: 15,
+          reply: "Bay màu cả 500k của hai đứa luôn! Nhớ đừng chuyển khoản cho cò phòng chưa kiểm chứng nha!",
+          lesson: "Cọc ít hay nhiều qua mạng mà chưa xem phòng trực tiếp đều rủi ro mất trắng."
+        }
+      ],
+      afterTalk: "Hic, sinh viên UEH Mekong tỉnh táo quá, hết đất làm ăn rồi..."
+    },
+    {
+      id: "co_mai",
+      name: "Cô Mai (DSA)",
+      role: "Cán bộ Nội trú KTX UEH",
+      zoneId: "housing",
+      x: 20, y: 34,
+      style: "dsa_staff",
+      greeting: "Chào {name}! Ban Chăm sóc người học (DSA) hỗ trợ cả KTX lẫn nhà trọ an toàn. Em biết 3 cơ sở KTX chính thức của UEH chưa?",
+      question: "Đâu là thông tin CHÍNH XÁC về Ký túc xá UEH?",
+      choices: [
+        {
+          label: "🏠 KTX 135 Trần Hưng Đạo (Q.1), 43-45 Nguyễn Chí Thanh (Q.5) & Green Living Hub (Nam TP) — tại kytucxa.ueh.edu.vn.",
+          outcome: "good",
+          money: 0,
+          mood: 10,
+          xp: 30,
+          reply: "Chuẩn 100% {name}! Cần hỗ trợ KTX cứ mail ktx@ueh.edu.vn hoặc gọi 028 7306 1976 (Ext 1030/1031/1045)!",
+          lesson: "Tra cứu & đăng ký KTX UEH minh bạch tại kytucxa.ueh.edu.vn (quản lý bởi DSA)."
+        },
+        {
+          label: "🔑 Chỉ có 1 KTX ở Q.1 và phải nhờ cò đăng ký hộ.",
+          outcome: "warn",
+          money: -50,
+          mood: -8,
+          xp: 15,
+          reply: "Không qua trung gian nha em! UEH có 3 khu nội trú và tự đăng ký trực tiếp trên kytucxa.ueh.edu.vn!",
+          lesson: "Tuyệt đối không nhờ dịch vụ ngoài đăng ký KTX — luôn thao tác tại kytucxa.ueh.edu.vn."
+        },
+        {
+          label: "🚫 SV chuyển từ Mekong không được DSA hỗ trợ nhà ở.",
+          outcome: "warn",
+          money: 0,
+          mood: -10,
+          xp: 15,
+          reply: "Đừng lo nhé {name}! SV Mekong lên TP.HCM có đầy đủ quyền lợi KTX & hỗ trợ ngoại trú từ DSA!",
+          lesson: "100% sinh viên UEH (kể cả chuyển từ Mekong) đều được DSA hỗ trợ nội – ngoại trú."
+        }
+      ],
+      afterTalk: "Rương #2 ở sân KTX phía Bắc mở khóa rồi đó {name}! Xong nhớ qua Quảng trường UEH nhé."
+    },
+
+    // ==================== Z3: QUẢNG TRƯỜNG CAMPUS UEH ====================
+    {
+      id: "chi_vy",
+      name: "Chị Khánh Vy",
+      role: "Cựu SV Mekong khóa trước",
+      zoneId: "campus",
+      x: 40, y: 32,
+      style: "senior",
+      greeting: "Á {name} đồng hương Vĩnh Long kìa! Chị từng chạy nhầm cơ sở học hú hồn luôn. Thử xem em nhớ mã phòng UEH không nha!",
+      question: "TKB trên student.ueh.edu.vn báo học phòng 'N1-204' lúc 7h15 — đi tới cơ sở nào?",
+      choices: [
+        {
+          label: "🏛️ Cơ sở A (59C Nguyễn Đình Chiểu, Q.3).",
+          outcome: "warn",
+          money: -80,
+          mood: -12,
+          xp: 12,
+          reply: "Nhầm rồi cưng ơi! Chữ đầu là tên cơ sở: A (Q.3), B (Q.10), còn N là Nguyễn Văn Linh (Bình Chánh)!",
+          lesson: "Mã phòng A→Q.3 · B→279 Nguyễn Tri Phương (Q.10) · N→Nguyễn Văn Linh (Bình Chánh)."
+        },
+        {
+          label: "🌿 Cơ sở N (Nguyễn Văn Linh, Bình Chánh) + đặt UEH Shuttle Bus!",
+          outcome: "good",
+          money: 0,
+          mood: 10,
+          xp: 30,
+          reply: "Đỉnh quá {name}! À yên tâm nhé: tốt nghiệp mình nhận bằng chính quy UEH, không phân biệt cơ sở học!",
+          lesson: "Xem TKB tuần trên student.ueh.edu.vn / app UEH Student để đi đúng cơ sở A, B hay N."
+        },
+        {
+          label: "🏢 Cơ sở B (279 Nguyễn Tri Phương, Q.10).",
+          outcome: "warn",
+          money: -60,
+          mood: -10,
+          xp: 12,
+          reply: "Cơ sở B chỉ có B1/B2 thôi! Phòng N1-204 tận Bình Chánh cách đó ~9km lận đó!",
+          lesson: "Luôn nhìn chữ cái đầu mã phòng trước khi xuất phát để không bị lạc cơ sở."
+        }
+      ],
+      afterTalk: "Ghé Thư viện gặp Cô Hiền và Quầy Học vụ gặp Anh Minh nữa nha {name}!"
+    },
+    {
+      id: "co_hien",
+      name: "Cô Hiền Thủ Thư",
+      role: "UEH Smart Library",
+      zoneId: "campus",
+      x: 56, y: 32,
+      style: "librarian",
+      greeting: "Chào {name}! Làm đồ án nhóm mà ra quán cà phê vừa ồn vừa tốn tiền — đặt phòng học nhóm miễn phí ở Smart Library UEH đi em!",
+      question: "Đặt phòng học nhóm (Room Booking) tại smartlib.ueh.edu.vn cần điều kiện gì?",
+      choices: [
+        {
+          label: "💻 Đăng nhập email @st.ueh.edu.vn trên smartlib.ueh.edu.vn (hoặc app UEH Library) & thêm MSSV/email nhóm.",
+          outcome: "good",
+          money: 40,
+          mood: 10,
+          xp: 30,
+          reply: "Chính xác! Tiết kiệm ngay 40k tiền cà phê (+40k)! Cần hỗ trợ cứ mail AskUsNow@ueh.edu.vn nhé {name}!",
+          lesson: "Room Booking miễn phí tại smartlib.ueh.edu.vn bằng email @st.ueh.edu.vn."
+        },
+        {
+          label: "📧 Dùng Gmail cá nhân đặt một mình là xong.",
+          outcome: "warn",
+          money: 0,
+          mood: -5,
+          xp: 12,
+          reply: "Phải dùng email @st.ueh.edu.vn và khai báo đủ thành viên nhóm mới đặt được nha em!",
+          lesson: "Bắt buộc đăng nhập @st.ueh.edu.vn và điền thành viên nhóm khi Room Booking."
+        },
+        {
+          label: "🔒 SV chuyển từ Mekong chưa dùng được thư viện HCM.",
+          outcome: "warn",
+          money: 0,
+          mood: -8,
+          xp: 12,
+          reply: "Không hề! Thư viện Thông minh & học liệu số đồng bộ cho 100% sinh viên UEH!",
+          lesson: "Mọi sinh viên UEH Mekong đều dùng đầy đủ dịch vụ Smart Library tại TP.HCM."
+        }
+      ],
+      afterTalk: "Chúc nhóm {name} làm khóa luận điểm A+ tại smartlib.ueh.edu.vn nha!"
+    },
+    {
+      id: "anh_minh",
+      name: "Anh Minh (Học Vụ)",
+      role: "Portal & Hỗ trợ Học vụ",
+      zoneId: "campus",
+      x: 49, y: 38,
+      style: "academic",
+      greeting: "Hi {name}! Cần gấp Giấy xác nhận sinh viên nộp thực tập, hay lỡ quên mật khẩu Portal UEH thì xử lý sao cho nhanh?",
+      question: "Đâu là cổng chính thống để xin giấy xác nhận online & lấy lại mật khẩu UEH?",
+      choices: [
+        {
+          label: "⚡ Xin E-confirm trên student.ueh.edu.vn · Quên mật khẩu vào matkhau.ueh.edu.vn.",
+          outcome: "good",
+          money: 0,
+          mood: 8,
+          xp: 30,
+          reply: "Quá chuẩn {name}! Tải thêm app UEH Student để xem điểm, lịch thi và dùng thẻ sinh viên điện tử luôn!",
+          lesson: "Bộ đôi học vụ số: student.ueh.edu.vn (TKB, E-confirm) & matkhau.ueh.edu.vn."
+        },
+        {
+          label: "🔑 Gửi mật khẩu nhờ dịch vụ lạ trên mạng làm giùm.",
+          outcome: "warn",
+          money: -100,
+          mood: -15,
+          xp: 12,
+          reply: "Nguy hiểm quá! Không bao giờ đưa mật khẩu Portal cho người lạ — tự bấm E-confirm trên web cực dễ!",
+          lesson: "Bảo mật tuyệt đối tài khoản sinh viên; tự thao tác E-confirm trực tuyến miễn phí."
+        },
+        {
+          label: "🚌 Bắt xe về lại Vĩnh Long xin giấy rồi lên lại.",
+          outcome: "warn",
+          money: -180,
+          mood: -12,
+          xp: 12,
+          reply: "Tốn gần 200k tiền xe uổng quá! Hồ sơ số hóa E-confirm trên student.ueh.edu.vn hết rồi {name} ơi!",
+          lesson: "Sử dụng E-confirm trực tuyến trên student.ueh.edu.vn tiết kiệm tối đa thời gian."
+        }
+      ],
+      afterTalk: "Rương #3 góc phải Quảng trường sáng rồi đó {name}, mở ngay nhé!"
+    },
+
+    // ==================== Z4: PHỐ VIỆC LÀM & HƯỚNG NGHIỆP ====================
+    {
+      id: "hr_la",
+      name: "Anh HR Lạ Mặt",
+      role: "Phát tờ rơi cột điện",
+      zoneId: "career",
+      x: 73, y: 52,
+      style: "scammer",
+      greeting: "Ê {name}! Nhập liệu tại nhà 500k/buổi siêu nhàn! Chuyển trước 350k phí giữ suất & tải app riêng là làm liền!",
+      question: "'Việc nhẹ lương cao' nhưng đòi đóng phí 350k trước — bạn làm gì?",
+      choices: [
+        {
+          label: "🤑 Chuyển 350k liền, làm 1 buổi là lời!",
+          outcome: "warn",
+          money: -350,
+          mood: -20,
+          xp: 15,
+          reply: "Bíp! Chuyển xong bị đòi nạp thêm rồi chặn luôn! Chị Lan chạy tới nhắc: việc uy tín KHÔNG BAO GIỜ thu phí cọc!",
+          lesson: "Lừa đảo 100%: Việc nhẹ lương cao + đóng phí cọc/đồng phục + tải app lạ."
+        },
+        {
+          label: "🚫 Từ chối ngay! Sang Quầy Việc Làm UEH tìm việc trường xác nhận.",
+          outcome: "good",
+          money: 0,
+          mood: 10,
+          xp: 30,
+          reply: "Hắn vội ôm tờ rơi chạy mất! Chúc mừng {name} né gọn bẫy lừa đảo sinh viên!",
+          lesson: "Chỉ ứng tuyển qua kênh chính thống được xác thực như vieclam.ueh.edu.vn."
+        },
+        {
+          label: "🪪 Gửi ảnh CCCD & thẻ ngân hàng cho anh ta duyệt trước.",
+          outcome: "warn",
+          money: -100,
+          mood: -15,
+          xp: 15,
+          reply: "Suýt mất danh tính! Tuyệt đối không gửi ảnh CCCD/OTP cho bên tuyển dụng mập mờ!",
+          lesson: "Không chia sẻ CCCD, OTP hay tài khoản ngân hàng cho tin tuyển dụng không rõ nguồn."
+        }
+      ],
+      afterTalk: "Hừm, dân UEH bây giờ toàn dùng vieclam.ueh.edu.vn thôi à..."
+    },
+    {
+      id: "chi_lan",
+      name: "Chị Lan (Career Hub)",
+      role: "Cố vấn Việc làm — DSA",
+      zoneId: "career",
+      x: 83, y: 56,
+      style: "career_staff",
+      greeting: "Chào {name}! Muốn săn Part-time hoặc Thực tập uy tín được UEH xác nhận mà miễn phí 100%, em biết quy trình trên vieclam.ueh.edu.vn chưa?",
+      question: "Cách tìm & ứng tuyển việc uy tín trên Cổng Việc làm UEH (vieclam.ueh.edu.vn)?",
+      choices: [
+        {
+          label: "✅ Đăng ký tài khoản Ứng viên → Tạo/tải CV → Lọc Part-time/Internship/Full-time → Bấm Nộp đơn.",
+          outcome: "good",
+          money: 200,
+          mood: 12,
+          xp: 35,
+          reply: "Xuất sắc {name}! Vừa tạo CV chuẩn đã nhận ngay lịch phỏng vấn Part-time (+200k dự kiến)! Cần sửa CV cứ mail vieclam@ueh.edu.vn!",
+          lesson: "vieclam.ueh.edu.vn (UEH & DSA) — việc Part-time/Thực tập/Full-time uy tín, miễn phí 100%."
+        },
+        {
+          label: "🎓 Trang đó chỉ đăng việc Full-time cho người đã tốt nghiệp.",
+          outcome: "warn",
+          money: 0,
+          mood: -5,
+          xp: 15,
+          reply: "Có đủ Part-time, Thời vụ lẫn Thực tập sinh (Internship) cực hợp cho SV năm cuối luôn đó {name}!",
+          lesson: "Cổng vieclam.ueh.edu.vn có bộ lọc đầy đủ cho cả Part-time, Internship và Full-time."
+        },
+        {
+          label: "💳 Phải đóng phí sàn 200k mỗi lần nộp CV.",
+          outcome: "warn",
+          money: 0,
+          mood: -5,
+          xp: 15,
+          reply: "Miễn phí 100% cho UEHer nha em! Hotline hỗ trợ hướng nghiệp: 028 7306 1976 (Ext 1010).",
+          lesson: "Tạo hồ sơ và ứng tuyển trên vieclam.ueh.edu.vn hoàn toàn miễn phí."
+        }
+      ],
+      afterTalk: "Mở ngay Rương #4 bên cạnh để lưu link vieclam.ueh.edu.vn vào Sổ Tay nhé {name}!"
+    },
+
+    // ==================== Z5: CÔNG VIÊN KẾT NỐI & ĐỜI SỐNG ====================
+    {
+      id: "tuan_kiet",
+      name: "Tuấn Kiệt",
+      role: "Chủ nhiệm CLB & Đồng hương",
+      zoneId: "community",
+      x: 43, y: 12,
+      style: "club_lead",
+      greeting: "Hé lô {name}! UEH có hàng chục CLB siêu xịn (Margroup, SCUE, ET Club, Guitar UEHG, Dynamic...). Em biết xem danh sách chính thức ở đâu không?",
+      question: "Tra cứu đầy đủ CLB/Đội/Nhóm & hoạt động Đoàn – Hội UEH tại đâu?",
+      choices: [
+        {
+          label: "🌟 Cổng Đoàn Thanh niên – Hội Sinh viên UEH: youth.ueh.edu.vn.",
+          outcome: "good",
+          money: 0,
+          mood: 15,
+          xp: 30,
+          reply: "Đập tay nào {name}! Vừa có bạn thân, vừa đẹp CV năm cuối, lại còn đủ tiêu chí Sinh viên 5 tốt!",
+          lesson: "youth.ueh.edu.vn — tổng hợp đầy đủ CLB cấp trường & cấp Khoa/Viện, lịch tuyển CTV."
+        },
+        {
+          label: "🚪 Ở lì phòng trọ một mình cho đỡ mất thời gian.",
+          outcome: "warn",
+          money: 0,
+          mood: -12,
+          xp: 12,
+          reply: "Thu mình ở thành phố mới dễ stress lắm {name} ơi! Thử chọn 1 CLB trên youth.ueh.edu.vn kết thêm bạn nhé!",
+          lesson: "Tham gia CLB / đồng hương giúp giảm sốc môi trường và mở rộng networking."
+        },
+        {
+          label: "🤷 Đợi ai đi ngang mời rồi mới biết.",
+          outcome: "warn",
+          money: 0,
+          mood: -5,
+          xp: 12,
+          reply: "Chủ động lên youth.ueh.edu.vn là nắm trọn lịch tuyển CTV của mọi CLB UEH luôn!",
+          lesson: "Theo dõi youth.ueh.edu.vn để không bỏ lỡ các đợt tuyển thành viên đầu kỳ."
+        }
+      ],
+      afterTalk: "Ghé Vườn An Yên bên phải Ao Sen trò chuyện với Chị Thảo nữa nha {name}!"
+    },
+    {
+      id: "chi_thao",
+      name: "Chị Thảo (Tâm Lý DSA)",
+      role: "Tham vấn viên Sức khỏe Tinh thần",
+      zoneId: "community",
+      x: 80, y: 12,
+      style: "counselor",
+      greeting: "Chào {name}, ngồi nghỉ chút nhé. Lên TP.HCM năm cuối nhiều áp lực và nhớ nhà — khi quá tải, em biết tìm điểm tựa ở đâu tại UEH không?",
+      question: "Cách nhận hỗ trợ tâm lý chính thống, miễn phí & bảo mật tại UEH?",
+      choices: [
+        {
+          label: "💚 Đặt lịch Tham vấn 1:1 miễn phí & bảo mật tại hotro.ueh.edu.vn/yc hoặc ghé VP DSA (A.016, B1.111, N1.201).",
+          outcome: "good",
+          money: 0,
+          mood: 20,
+          xp: 35,
+          reply: "Tuyệt vời {name}! Tham vấn tại DSA miễn phí và bảo mật tuyệt đối — em không bao giờ phải đi một mình ở Sài Gòn đâu!",
+          lesson: "Đặt lịch tham vấn tâm lý 1:1 miễn phí & bảo mật tại hotro.ueh.edu.vn/yc (DSA UEH)."
+        },
+        {
+          label: "😶 Im lặng chịu đựng vì sợ bị đánh giá hay báo về lớp.",
+          outcome: "warn",
+          money: 0,
+          mood: -10,
+          xp: 15,
+          reply: "Đừng ngại nhé {name}! DSA cam kết BẢO MẬT TUYỆT ĐỐI và lắng nghe không phán xét!",
+          lesson: "Mọi buổi tham vấn tại DSA đều bảo mật 100% — hãy chủ động chăm sóc tinh thần mình."
+        },
+        {
+          label: "🎒 Bỏ học về quê luôn cho đỡ áp lực.",
+          outcome: "warn",
+          money: 0,
+          mood: -12,
+          xp: 15,
+          reply: "Khoan bỏ ước mơ nha {name}! Luôn có hotro.ueh.edu.vn/yc và hotline DSA 028 7306 1976 đồng hành cùng em!",
+          lesson: "Cổng hotro.ueh.edu.vn/yc và đội ngũ DSA luôn sẵn sàng hỗ trợ sinh viên UEH."
+        }
+      ],
+      afterTalk: "Đầu cầu Ao Sen có Rương #5 tỏa sáng rồi đó {name}! Chúc em thật bình an tại UEH!"
+    }
+  ],
+
+  // ==================== 8 ROAMING CATS & DOGS ON THE OPEN WORLD MAP ====================
+  pets: [
+    {
+      id: "cat_orange",
+      name: "Mèo Cam Cơ Sở N",
+      species: "cat",
+      breed: "orange",
+      x: 75, y: 34,
+      homeX: 76, homeY: 34, radius: 5,
+      line: "Meow~ 🧡 Hoàng Thượng Cơ sở N nhắc {name} mang bình nước cá nhân hưởng ứng UEH Green Campus nha!"
+    },
+    {
+      id: "cat_calico",
+      name: "Mèo Tam Thể KTX",
+      species: "cat",
+      breed: "calico",
+      x: 16, y: 18,
+      homeX: 16, homeY: 16, radius: 5,
+      line: "Meow~ 🐾 Mèo Tam Thể bảo: Ở KTX UEH vừa an toàn vừa có bạn cùng phòng siêu vui!"
+    },
+    {
+      id: "cat_white",
+      name: "Bông Tuyết An Yên",
+      species: "cat",
+      breed: "white",
+      x: 72, y: 14,
+      homeX: 73, homeY: 14, radius: 5,
+      line: "Gừ gừ~ 🤍 Vuốt ve mình một cái cho hết căng thẳng nào {name}!"
+    },
+    {
+      id: "cat_tabby",
+      name: "Mèo Mướp Bờ Kênh",
+      species: "cat",
+      breed: "tabby",
+      x: 48, y: 56,
+      homeX: 48, homeY: 56, radius: 6,
+      line: "Meow~ 🐟 Ngồi bờ kênh hóng gió làm nhớ sông nước Vĩnh Long quá {name} ha!"
+    },
+    {
+      id: "dog_vang",
+      name: "Cậu Vàng Miền Tây",
+      species: "dog",
+      breed: "yellow_vn",
+      x: 19, y: 57,
+      homeX: 19, homeY: 56, radius: 5,
+      line: "Gâu gâu! 🐕 Cậu Vàng vẫy đuôi chào mừng {name} đặt chân lên Sài Gòn!"
+    },
+    {
+      id: "dog_corgi",
+      name: "Corgi Quảng Trường",
+      species: "dog",
+      breed: "corgi",
+      x: 45, y: 36,
+      homeX: 46, homeY: 36, radius: 6,
+      line: "Ẳng ẳng! 🐶 Corgi mông tròn chúc {name} đi học đúng cơ sở A·B·N không bao giờ trễ giờ!"
+    },
+    {
+      id: "dog_shiba",
+      name: "Shiba Café Sách",
+      species: "dog",
+      breed: "shiba",
+      x: 76, y: 56,
+      homeX: 77, homeY: 56, radius: 5,
+      line: "Gâu! 💼 Shiba chúc {name} săn được job thực tập siêu xịn trên vieclam.ueh.edu.vn!"
+    },
+    {
+      id: "dog_poodle",
+      name: "Poodle Công Viên",
+      species: "dog",
+      breed: "poodle",
+      x: 48, y: 15,
+      homeX: 48, homeY: 14, radius: 5,
+      line: "Gâu gâu~ 🎀 Poodle rủ {name} tham gia CLB cho thanh xuân UEH rực rỡ nè!"
+    }
+  ],
+
+  // ==================== 5 RƯƠNG KINH NGHIỆM (CONCISE & ACTIONABLE) ====================
+  chests: [
+    {
+      id: "chest_bus",
+      zoneId: "bus_station",
+      x: 26, y: 56,
+      title: "Rương #1: Di Chuyển & UEH Shuttle Bus",
+      shortTitle: "Di Chuyển & Bus",
+      summary: "Đi lại an toàn từ ngày đầu & dùng UEH Shuttle Bus tới Cơ sở N.",
+      tips: [
+        "<b>Tại Bến xe:</b> Check giá app đặt xe hoặc đón xe buýt trạm chính thức.",
+        "<b>UEH Shuttle Bus:</b> Tải app đặt vé trước (~5.000đ/lượt), xe máy lạnh 29–45 chỗ.",
+        "<b>Điểm đón chính:</b> Cơ sở B (279 Nguyễn Tri Phương), KTX Q.1/Q.5, Hồ Con Rùa → Cơ sở N."
+      ],
+      links: [
+        { title: "Ban Chăm Sóc Người Học (DSA) — Lịch Shuttle Bus", desc: "Thông báo tuyến xe & hỗ trợ SV.", url: "https://dsa.ueh.edu.vn/" },
+        { title: "Cổng Thông Tin Chính Thức UEH", desc: "Tin tức & hướng dẫn UEHers.", url: "https://ueh.edu.vn/" }
+      ]
+    },
+    {
+      id: "chest_housing",
+      zoneId: "housing",
+      x: 12, y: 16,
+      title: "Rương #2: An Cư — KTX & Nhà Trọ An Toàn",
+      shortTitle: "KTX & Nhà Trọ",
+      summary: "Hệ thống KTX chính thức UEH và nguyên tắc tránh cò trọ ảo.",
+      tips: [
+        "<b>3 KTX UEH:</b> 135 Trần Hưng Đạo (Q.1), 43-45 Nguyễn Chí Thanh (Q.5), Green Living Hub (Nam TP).",
+        "<b>Thuê trọ ngoài:</b> KHÔNG cọc online trước khi xem phòng thật & đọc rõ hợp đồng.",
+        "<b>Liên hệ KTX:</b> ktx@ueh.edu.vn · Hotline 028 7306 1976 (Ext 1030/1031/1045)."
+      ],
+      links: [
+        { title: "Cổng Thông Tin Ký Túc Xá UEH", desc: "Đăng ký, gia hạn & nội trú phí chính thống.", url: "https://kytucxa.ueh.edu.vn/" },
+        { title: "Hỗ Trợ Nội – Ngoại Trú (DSA UEH)", desc: "Tư vấn nhà ở an toàn cho sinh viên.", url: "https://dsa.ueh.edu.vn/" }
+      ]
+    },
+    {
+      id: "chest_campus",
+      zoneId: "campus",
+      x: 60, y: 38,
+      title: "Rương #3: Campus A·B·N, Học Vụ & SmartLib",
+      shortTitle: "Campus & SmartLib",
+      summary: "Đọc đúng mã phòng học, dùng E-confirm và đặt phòng Thư viện Thông minh.",
+      tips: [
+        "<b>Mã phòng:</b> A (59C Nguyễn Đình Chiểu, Q.3) · B (279 Nguyễn Tri Phương, Q.10) · N (Nguyễn Văn Linh).",
+        "<b>Học vụ số:</b> Dùng student.ueh.edu.vn (TKB, E-confirm) & matkhau.ueh.edu.vn (đổi mật khẩu).",
+        "<b>Phòng học nhóm:</b> Đặt miễn phí tại smartlib.ueh.edu.vn bằng email @st.ueh.edu.vn."
+      ],
+      links: [
+        { title: "Cổng Sinh Viên UEH (student.ueh.edu.vn)", desc: "Thời khóa biểu, lịch thi & E-confirm.", url: "https://student.ueh.edu.vn/" },
+        { title: "Thư Viện Thông Minh (smartlib.ueh.edu.vn)", desc: "Room Booking & học liệu số.", url: "https://smartlib.ueh.edu.vn/" },
+        { title: "Khôi Phục Mật Khẩu (matkhau.ueh.edu.vn)", desc: "Lấy lại mật khẩu Portal nhanh chóng.", url: "https://matkhau.ueh.edu.vn/" }
+      ]
+    },
+    {
+      id: "chest_career",
+      zoneId: "career",
+      x: 90, y: 58,
+      title: "Rương #4: Việc Làm & Thực Tập Uy Tín UEH",
+      shortTitle: "Việc Làm UEH",
+      summary: "Tìm việc Part-time & Thực tập trường xác nhận, né bẫy lừa đảo.",
+      tips: [
+        "<b>Tránh lừa đảo:</b> Tuyệt đối không đóng phí giữ suất/đồng phục, không gửi ảnh CCCD cho bên lạ.",
+        "<b>Cổng việc làm UEH:</b> Đăng ký miễn phí, tải CV & lọc Part-time / Internship / Full-time.",
+        "<b>Tư vấn nghề nghiệp:</b> vieclam@ueh.edu.vn · Hotline 028 7306 1976 (Ext 1010)."
+      ],
+      links: [
+        { title: "Cổng Việc Làm UEH (vieclam.ueh.edu.vn)", desc: "Việc Part-time, Thực tập & Full-time uy tín trường xác nhận.", url: "https://vieclam.ueh.edu.vn/" },
+        { title: "Hướng Nghiệp & Doanh Nghiệp (DSA)", desc: "Workshop kỹ năng & ngày hội việc làm.", url: "https://dsa.ueh.edu.vn/" }
+      ]
+    },
+    {
+      id: "chest_life",
+      zoneId: "community",
+      x: 61, y: 17,
+      title: "Rương #5: CLB Đoàn–Hội & Tâm Lý DSA",
+      shortTitle: "CLB & Tinh Thần",
+      summary: "Kết nối cộng đồng UEHers năng động & chăm sóc sức khỏe tinh thần.",
+      tips: [
+        "<b>CLB/Đội/Nhóm:</b> Tra cứu đầy đủ CLB cấp trường & Khoa/Viện tại youth.ueh.edu.vn.",
+        "<b>Tham vấn tâm lý 1:1:</b> Miễn phí & bảo mật tuyệt đối qua hotro.ueh.edu.vn/yc.",
+        "<b>Văn phòng DSA:</b> A.016 (Cơ sở A) · B1.111 (Cơ sở B) · N1.201 (Cơ sở N)."
+      ],
+      links: [
+        { title: "Đoàn – Hội & CLB UEH (youth.ueh.edu.vn)", desc: "Danh sách CLB/Đội/Nhóm & Sinh viên 5 tốt.", url: "https://youth.ueh.edu.vn/" },
+        { title: "Đặt Lịch Tham Vấn Tâm Lý 1:1 (DSA)", desc: "Hỗ trợ tâm lý miễn phí & bảo mật 100%.", url: "https://hotro.ueh.edu.vn/yc" }
+      ]
+    }
+  ]
+};
+
+
+/* ===== js/audio.js ===== */
+/* ============================================================================
+ * UEH VALLEY — COZY RETRO WEB AUDIO SYNTHESIZER (With Cat Meow & Dog Bark!)
+ * ============================================================================ */
+
+window.SoundFX = (function () {
+  let ctx = null;
+  let muted = false;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let bgmStarted = false;
+
+  const MELODY = [
+    523.25, 0, 659.25, 587.33, 523.25, 0, 440.00, 392.00,
+    440.00, 523.25, 587.33, 0, 659.25, 587.33, 523.25, 0,
+    783.99, 0, 659.25, 587.33, 523.25, 440.00, 392.00, 0,
+    440.00, 523.25, 587.33, 659.25, 523.25, 0, 0, 0
+  ];
+
+  const BASS = [
+    261.63, 0, 0, 0, 220.00, 0, 0, 0,
+    174.61, 0, 0, 0, 196.00, 0, 0, 0,
+    261.63, 0, 0, 0, 220.00, 0, 0, 0,
+    174.61, 0, 196.00, 0, 261.63, 0, 0, 0
+  ];
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function playTone(freq, duration, type = "triangle", volume = 0.08, delay = 0, slideTo = null) {
+    if (muted || !freq) return;
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function startBGM() {
+    if (bgmStarted) return;
+    bgmStarted = true;
+    ensureCtx();
+    bgmTimer = setInterval(() => {
+      if (muted || !ctx || ctx.state !== "running") return;
+      const m = MELODY[bgmStep % MELODY.length];
+      const b = BASS[bgmStep % BASS.length];
+      if (m) playTone(m, 0.34, "triangle", 0.03);
+      if (b) playTone(b, 0.52, "sine", 0.034);
+      bgmStep++;
+    }, 340);
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    return muted;
+  }
+
+  return {
+    startBGM,
+    toggleMute,
+    isMuted: () => muted,
+    step() {
+      playTone(130 + Math.random() * 35, 0.045, "triangle", 0.024);
+    },
+    blip() {
+      playTone(460 + Math.random() * 110, 0.04, "sine", 0.032);
+    },
+    click() {
+      playTone(620, 0.06, "triangle", 0.05, 0, 760);
+    },
+    good() {
+      playTone(523.25, 0.12, "triangle", 0.075, 0);
+      playTone(659.25, 0.12, "triangle", 0.075, 0.09);
+      playTone(783.99, 0.22, "triangle", 0.085, 0.18);
+    },
+    warn() {
+      playTone(320, 0.16, "sawtooth", 0.045, 0, 260);
+      playTone(230, 0.24, "sawtooth", 0.045, 0.14, 175);
+    },
+    unlock() {
+      playTone(587.33, 0.1, "triangle", 0.07, 0);
+      playTone(783.99, 0.1, "triangle", 0.07, 0.09);
+      playTone(987.77, 0.12, "triangle", 0.08, 0.18);
+      playTone(1174.66, 0.28, "triangle", 0.085, 0.27);
+    },
+    chestOpen() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+      const times = [0, 0.09, 0.18, 0.28, 0.42, 0.52];
+      notes.forEach((n, i) => playTone(n, i === 5 ? 0.4 : 0.14, "triangle", 0.085, times[i]));
+    },
+    honk() {
+      playTone(340, 0.12, "square", 0.04, 0);
+      playTone(420, 0.16, "square", 0.04, 0.14);
+    },
+    meow() {
+      playTone(700, 0.16, "sine", 0.065, 0, 960);
+      playTone(940, 0.18, "sine", 0.055, 0.14, 620);
+    },
+    bark() {
+      playTone(340, 0.08, "sawtooth", 0.048, 0, 220);
+      playTone(390, 0.1, "sawtooth", 0.052, 0.12, 240);
+    }
+  };
+})();
+
+
+/* ===== js/sprites.js ===== */
+/* ============================================================================
+ * UEH VALLEY — COZY PIXEL-ART SPRITES: CUSTOMIZABLE PLAYER, CATS, DOGS, PROPS
+ * ============================================================================ */
+
+window.Sprites = (function () {
+  const CHAR_PALETTES = {
+    player:       { skin: "#ffdbbc", hair: "#2c1e18", shirt: "#00737f", pants: "#2b3a4a", accent: "#f26f33", hat: null, glasses: false, longHair: true },
+    driver:       { skin: "#e5b58d", hair: "#222222", shirt: "#28965a", pants: "#333942", accent: "#ffd166", hat: "cap_green", glasses: false },
+    guard:        { skin: "#e9bf98", hair: "#5a5a5a", shirt: "#6ea8d8", pants: "#1f3047", accent: "#f5b942", hat: "guard", glasses: false },
+    broker:       { skin: "#f5cba7", hair: "#1a1a1a", shirt: "#4a4e69", pants: "#22223b", accent: "#e63946", hat: null, glasses: true },
+    dsa_staff:    { skin: "#ffe0c4", hair: "#3d261a", shirt: "#005f69", pants: "#1d3557", accent: "#f26f33", hat: null, glasses: false, longHair: true },
+    senior:       { skin: "#ffe2c6", hair: "#4a2c1c", shirt: "#f26f33", pants: "#34495e", accent: "#ffffff", hat: null, glasses: false, longHair: true },
+    librarian:    { skin: "#f9d7b8", hair: "#2e221b", shirt: "#7f5539", pants: "#432818", accent: "#ede0d4", hat: null, glasses: true, longHair: true },
+    academic:     { skin: "#f4cca8", hair: "#1e1e24", shirt: "#e9f5f5", pants: "#2b4162", accent: "#005f69", hat: null, glasses: true },
+    scammer:      { skin: "#f0c6a2", hair: "#2b2b2b", shirt: "#222222", pants: "#111111", accent: "#ff4d6d", hat: "cap_dark", glasses: true },
+    career_staff: { skin: "#ffe1c4", hair: "#382115", shirt: "#1d6f8a", pants: "#23395d", accent: "#ffd166", hat: null, glasses: false, longHair: true },
+    club_lead:    { skin: "#f7cfa9", hair: "#2e1f14", shirt: "#ff9f1c", pants: "#2ec4b6", accent: "#ffffff", hat: "bandana", glasses: false },
+    counselor:    { skin: "#ffe5cc", hair: "#472c20", shirt: "#74c69d", pants: "#40916c", accent: "#fff3b0", hat: null, glasses: false, longHair: true }
+  };
+
+  // Current customizable player look (updated live from Character Creator & save!)
+  let playerConfig = {
+    gender: "female",
+    shirt: "#00737f",
+    hair: "#2c1e18",
+    accessory: "none"
+  };
+
+  function setPlayerAppearance(cfg) {
+    if (!cfg) return;
+    playerConfig = {
+      gender: cfg.gender || "female",
+      shirt: cfg.shirt || "#00737f",
+      hair: cfg.hair || "#2c1e18",
+      accessory: cfg.accessory || "none"
+    };
+  }
+
+  function getPlayerPalette(overrideCfg) {
+    const c = overrideCfg || playerConfig;
+    const isFemale = c.gender !== "male";
+    return {
+      skin: "#ffdec0",
+      hair: c.hair || "#2c1e18",
+      shirt: c.shirt || "#00737f",
+      pants: isFemale ? "#35495e" : "#263442",
+      accent: c.shirt === "#f26f33" ? "#ffe699" : "#f26f33",
+      longHair: isFemale,
+      bow: isFemale && c.accessory !== "cap",
+      hat: c.accessory === "cap" ? "cap_ueh" : null,
+      glasses: c.accessory === "glasses",
+      headphones: c.accessory === "headphones"
+    };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // ==================== CHARACTER SPRITE (WORLD) ====================
+  function drawCharacter(ctx, px, py, style, dir = "down", walkPhase = 0, isMoving = false, time = 0, customCfg = null) {
+    const p = style === "player" ? getPlayerPalette(customCfg) : (CHAR_PALETTES[style] || CHAR_PALETTES.player);
+    const bob = isMoving ? Math.abs(Math.sin(walkPhase)) * 3 : Math.sin(time * 2.5 + px) * 0.6;
+    const legSwing = isMoving ? Math.sin(walkPhase) * 3.5 : 0;
+
+    ctx.save();
+    ctx.translate(Math.round(px), Math.round(py));
+
+    // Soft ground shadow
+    ctx.fillStyle = "rgba(22, 32, 24, 0.32)";
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Backpack for player (Orange Mekong backpack)
+    if (style === "player" && dir !== "down") {
+      ctx.fillStyle = "#d9561a";
+      roundRect(ctx, dir === "left" ? 3 : dir === "right" ? -11 : -8, -10 - bob, 16, 15, 3);
+      ctx.fill();
+      ctx.fillStyle = "#f7944d";
+      ctx.fillRect(dir === "left" ? 5 : dir === "right" ? -9 : -6, -8 - bob, 12, 5);
+    }
+
+    // Legs & Shoes
+    ctx.fillStyle = p.pants;
+    ctx.fillRect(-6, 3 + legSwing * 0.4, 5, 8);
+    ctx.fillRect(1, 3 - legSwing * 0.4, 5, 8);
+    ctx.fillStyle = "#2b1d14";
+    ctx.fillRect(-6, 9 + legSwing * 0.4, 5, 3);
+    ctx.fillRect(1, 9 - legSwing * 0.4, 5, 3);
+
+    // Skirt flare hint for female player
+    if (style === "player" && p.longHair) {
+      ctx.fillStyle = p.pants;
+      roundRect(ctx, -9, 0 - bob * 0.3, 18, 6, 2);
+      ctx.fill();
+    }
+
+    // Torso / Shirt
+    ctx.fillStyle = p.shirt;
+    roundRect(ctx, -9, -10 - bob, 18, 14, 4);
+    ctx.fill();
+
+    // Collar / Lanyard
+    ctx.fillStyle = p.accent;
+    if (dir !== "up") {
+      ctx.fillRect(-2, -9 - bob, 4, 8);
+    }
+
+    // Arms
+    ctx.fillStyle = p.shirt;
+    ctx.fillRect(-12, -9 - bob - legSwing * 0.3, 4, 10);
+    ctx.fillRect(8, -9 - bob + legSwing * 0.3, 4, 10);
+    ctx.fillStyle = p.skin;
+    ctx.fillRect(-12, 0 - bob - legSwing * 0.3, 4, 3);
+    ctx.fillRect(8, 0 - bob + legSwing * 0.3, 4, 3);
+
+    // Backpack straps when facing down
+    if (style === "player" && dir === "down") {
+      ctx.fillStyle = "#f26f33";
+      ctx.fillRect(-7, -10 - bob, 2.5, 10);
+      ctx.fillRect(4.5, -10 - bob, 2.5, 10);
+    }
+
+    // Long hair back layer
+    if (p.longHair) {
+      ctx.fillStyle = p.hair;
+      roundRect(ctx, -11, -23 - bob, 22, 19, 6);
+      ctx.fill();
+    }
+
+    // Head
+    ctx.fillStyle = p.skin;
+    roundRect(ctx, -9, -25 - bob, 18, 16, 6);
+    ctx.fill();
+
+    // Hair top
+    ctx.fillStyle = p.hair;
+    roundRect(ctx, -10, -27 - bob, 20, 9, 5);
+    ctx.fill();
+    if (dir === "up") {
+      ctx.fillRect(-9, -22 - bob, 18, 10);
+    } else {
+      ctx.fillRect(-10, -22 - bob, 3, 6);
+      ctx.fillRect(7, -22 - bob, 3, 6);
+      // Cute bangs for female look
+      if (p.longHair) {
+        ctx.fillRect(-6, -24 - bob, 12, 3);
+      }
+    }
+
+    // Cute hair ribbon for female player
+    if (p.bow) {
+      ctx.fillStyle = "#f26f33";
+      ctx.fillRect(4, -27 - bob, 5, 3);
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(6, -26 - bob, 2, 2);
+    }
+
+    // Face features
+    if (dir !== "up") {
+      const ex = dir === "left" ? -3 : dir === "right" ? 3 : 0;
+      ctx.fillStyle = "#1d1410";
+      ctx.fillRect(-5 + ex, -17 - bob, 2.5, 3);
+      ctx.fillRect(2.5 + ex, -17 - bob, 2.5, 3);
+      ctx.fillStyle = "rgba(242, 111, 51, 0.3)";
+      ctx.fillRect(-7 + ex, -14 - bob, 3, 2);
+      ctx.fillRect(4 + ex, -14 - bob, 3, 2);
+
+      if (p.glasses) {
+        ctx.strokeStyle = style === "scammer" ? "#111" : "#3a2e28";
+        ctx.lineWidth = 1.5;
+        ctx.fillStyle = style === "scammer" ? "rgba(20,20,20,0.85)" : "rgba(255,255,255,0.4)";
+        ctx.fillRect(-6.5 + ex, -18 - bob, 5, 4);
+        ctx.strokeRect(-6.5 + ex, -18 - bob, 5, 4);
+        ctx.fillRect(1.5 + ex, -18 - bob, 5, 4);
+        ctx.strokeRect(1.5 + ex, -18 - bob, 5, 4);
+      }
+    }
+
+    // Headphones accessory
+    if (p.headphones) {
+      ctx.strokeStyle = "#f26f33";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, -21 - bob, 10.5, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = "#222";
+      roundRect(ctx, -12, -21 - bob, 3.5, 7, 2);
+      ctx.fill();
+      roundRect(ctx, 8.5, -21 - bob, 3.5, 7, 2);
+      ctx.fill();
+    }
+
+    // Hats
+    if (p.hat === "cap_green" || p.hat === "cap_dark" || p.hat === "cap_ueh") {
+      ctx.fillStyle = p.hat === "cap_green" ? "#1b7a44" : p.hat === "cap_ueh" ? "#f26f33" : "#1f1f26";
+      roundRect(ctx, -10, -29 - bob, 20, 6, 3);
+      ctx.fill();
+      ctx.fillRect(-10, -25 - bob, 22, 2.5);
+    } else if (p.hat === "guard") {
+      ctx.fillStyle = "#1d3557";
+      roundRect(ctx, -11, -30 - bob, 22, 6, 2);
+      ctx.fill();
+      ctx.fillStyle = "#f5b942";
+      ctx.fillRect(-3, -28 - bob, 6, 3);
+    } else if (p.hat === "bandana") {
+      ctx.fillStyle = "#e63946";
+      ctx.fillRect(-10, -24 - bob, 20, 3);
+    }
+
+    ctx.restore();
+  }
+
+  // ==================== ROAMING CATS & DOGS ====================
+  const PET_COLORS = {
+    // Cats
+    orange:    { body: "#f49d37", spot: "#c96218", belly: "#fff2d6", earIn: "#ff9ebb" },
+    calico:    { body: "#fff7ea", spot: "#e07a22", spot2: "#3b302a", belly: "#ffffff", earIn: "#ff9ebb" },
+    white:     { body: "#fbfbfb", spot: "#e2e8f0", belly: "#ffffff", earIn: "#ffb3c6" },
+    tabby:     { body: "#9aa5b1", spot: "#52606d", belly: "#e4e7eb", earIn: "#f9a8d4" },
+    // Dogs
+    yellow_vn: { body: "#e09f3e", spot: "#b0721e", belly: "#fae5b8", collar: "#d62828" },
+    corgi:     { body: "#e88d3a", spot: "#c4661d", belly: "#ffffff", collar: "#00737f" },
+    shiba:     { body: "#d97b29", spot: "#a85414", belly: "#fff4de", collar: "#e63946" },
+    poodle:    { body: "#fff8f0", spot: "#ebd8c3", belly: "#ffffff", collar: "#f26f33" }
+  };
+
+  function drawPet(ctx, pet, time) {
+    const c = PET_COLORS[pet.breed] || PET_COLORS.orange;
+    const isMoving = pet.state === "walk";
+    const isSleeping = pet.state === "sleep";
+    const flip = pet.facing < 0 ? -1 : 1;
+    const stride = isMoving ? Math.sin(pet.walkPhase) * 3 : 0;
+    const hop = isMoving ? Math.abs(Math.sin(pet.walkPhase)) * 2.5 : Math.sin(time * 3 + pet.x) * 0.7;
+    const tailWag = Math.sin(time * (pet.species === "dog" ? 11 : 4.5) + pet.y) * 4;
+
+    ctx.save();
+    ctx.translate(Math.round(pet.x), Math.round(pet.y));
+
+    // Shadow
+    ctx.fillStyle = "rgba(20, 30, 20, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.scale(flip, 1);
+
+    if (pet.species === "cat") {
+      // Tail (high swishy tail)
+      ctx.strokeStyle = c.body;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-9, 1 - hop);
+      ctx.quadraticCurveTo(-16, -6 - hop + tailWag * 0.5, -13, -12 - hop + tailWag * 0.4);
+      ctx.stroke();
+
+      // Paws
+      if (!isSleeping) {
+        ctx.fillStyle = c.belly;
+        ctx.fillRect(-7 - stride * 0.5, 4, 4, 5);
+        ctx.fillRect(4 + stride * 0.5, 4, 4, 5);
+      }
+
+      // Body
+      ctx.fillStyle = c.body;
+      roundRect(ctx, -10, -4 - hop, 19, 10, 5);
+      ctx.fill();
+
+      // Stripes / calico patches
+      ctx.fillStyle = c.spot;
+      ctx.fillRect(-4, -4 - hop, 3.5, 5);
+      ctx.fillRect(2, -4 - hop, 3.5, 5);
+      if (c.spot2) {
+        ctx.fillStyle = c.spot2;
+        ctx.fillRect(-8, -3 - hop, 4, 5);
+      }
+
+      // Head
+      ctx.fillStyle = c.body;
+      roundRect(ctx, 2, -13 - hop, 13, 11, 5);
+      ctx.fill();
+      // Pointy cat ears
+      ctx.beginPath();
+      ctx.moveTo(3, -12 - hop); ctx.lineTo(5, -18 - hop); ctx.lineTo(8, -12 - hop);
+      ctx.moveTo(10, -12 - hop); ctx.lineTo(13, -18 - hop); ctx.lineTo(14, -12 - hop);
+      ctx.fill();
+      ctx.fillStyle = c.earIn;
+      ctx.fillRect(5, -15 - hop, 2, 2);
+      ctx.fillRect(11.5, -15 - hop, 2, 2);
+
+      // Eyes & Pink nose
+      ctx.fillStyle = "#241710";
+      if (isSleeping) {
+        ctx.fillRect(5, -8 - hop, 3, 1.5);
+        ctx.fillRect(10, -8 - hop, 3, 1.5);
+      } else {
+        ctx.fillRect(6, -9 - hop, 2, 2.5);
+        ctx.fillRect(11, -9 - hop, 2, 2.5);
+      }
+      ctx.fillStyle = "#ff8fa3";
+      ctx.fillRect(8.5, -6.5 - hop, 2, 1.5);
+    } else {
+      // ===== DOG SPRITE =====
+      const isCorgi = pet.breed === "corgi";
+      const isPoodle = pet.breed === "poodle";
+
+      // Wagging tail
+      ctx.strokeStyle = c.body;
+      ctx.lineWidth = isCorgi ? 4 : 3.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-10, -1 - hop);
+      ctx.lineTo(-14 - (isCorgi ? 0 : 2), -6 - hop + tailWag * 0.6);
+      ctx.stroke();
+
+      // Legs
+      if (!isSleeping) {
+        ctx.fillStyle = isCorgi ? "#ffffff" : c.body;
+        const legH = isCorgi ? 4 : 6;
+        ctx.fillRect(-8 - stride * 0.6, 3, 4, legH);
+        ctx.fillRect(-3 + stride * 0.6, 3, 4, legH);
+        ctx.fillRect(3 - stride * 0.6, 3, 4, legH);
+        ctx.fillRect(7 + stride * 0.6, 3, 4, legH);
+      }
+
+      // Body
+      ctx.fillStyle = c.body;
+      roundRect(ctx, -11, -5 - hop, 22, 11, 5);
+      ctx.fill();
+      // White belly (Corgi / Shiba)
+      ctx.fillStyle = c.belly;
+      roundRect(ctx, -7, 1 - hop, 15, 5, 3);
+      ctx.fill();
+
+      // Fluffy curls for Poodle
+      if (isPoodle) {
+        ctx.fillStyle = "#fff8f0";
+        ctx.beginPath();
+        ctx.arc(-6, -4 - hop, 5, 0, Math.PI * 2);
+        ctx.arc(0, -5 - hop, 5.5, 0, Math.PI * 2);
+        ctx.arc(6, -4 - hop, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Collar
+      ctx.fillStyle = c.collar || "#e63946";
+      ctx.fillRect(4, -5 - hop, 3, 10);
+
+      // Head
+      ctx.fillStyle = c.body;
+      roundRect(ctx, 4, -15 - hop, 14, 12, 5);
+      ctx.fill();
+      // Snout
+      ctx.fillStyle = c.belly;
+      roundRect(ctx, 13, -10 - hop, 6, 6, 3);
+      ctx.fill();
+      // Nose
+      ctx.fillStyle = "#221510";
+      ctx.fillRect(17, -9 - hop, 2.5, 2.2);
+
+      // Ears (fluffy floppy for Poodle/Vàng, tall pointy for Corgi/Shiba)
+      ctx.fillStyle = c.spot;
+      if (isCorgi || pet.breed === "shiba") {
+        ctx.beginPath();
+        ctx.moveTo(5, -14 - hop); ctx.lineTo(7, -21 - hop); ctx.lineTo(10, -14 - hop);
+        ctx.moveTo(11, -14 - hop); ctx.lineTo(14, -20 - hop); ctx.lineTo(16, -14 - hop);
+        ctx.fill();
+      } else {
+        roundRect(ctx, 4, -13 - hop, 5, 8, 2.5);
+        ctx.fill();
+      }
+
+      // Eyes & happy tongue
+      ctx.fillStyle = "#1d1410";
+      if (isSleeping) {
+        ctx.fillRect(9, -10 - hop, 3, 1.5);
+      } else {
+        ctx.fillRect(10, -11 - hop, 2.5, 2.5);
+        if (isMoving) {
+          ctx.fillStyle = "#ff6b8b";
+          ctx.fillRect(15, -5 - hop, 2.5, 3);
+        }
+      }
+    }
+    ctx.restore();
+
+    // Sleepy Zzz bubble
+    if (isSleeping) {
+      const zOff = Math.sin(time * 2.2 + pet.x) * 3;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#3a2515";
+      ctx.lineWidth = 2;
+      ctx.font = "800 9px 'Be Vietnam Pro', sans-serif";
+      ctx.textAlign = "center";
+      ctx.strokeText("zZ", 8, -18 + zOff);
+      ctx.fillText("zZ", 8, -18 + zOff);
+    }
+
+    ctx.restore();
+  }
+
+  // ==================== SWIMMING DUCK ====================
+  function drawDuck(ctx, x, y, dir, time) {
+    const bob = Math.sin(time * 4 + x) * 1.2;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y + bob));
+    ctx.scale(dir < 0 ? -1 : 1, 1);
+
+    // Water ripple
+    ctx.strokeStyle = "rgba(255,255,255,0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 10, 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, -8, -4, 15, 8, 4);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(6, -6, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Orange beak
+    ctx.fillStyle = "#ff9f1c";
+    ctx.fillRect(9, -7, 4.5, 2.5);
+    // Eye
+    ctx.fillStyle = "#1b1b1b";
+    ctx.fillRect(7, -8, 1.6, 1.6);
+    ctx.restore();
+  }
+
+  // ==================== PORTRAIT (DIALOGUE, HUD & CREATOR) ====================
+  function drawPortrait(canvas, style, customCfg = null, animPhase = 0) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#f2faf8");
+    grad.addColorStop(1, "#cde6de");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    const scale = w / 44;
+    if (style && style.startsWith("pet:")) {
+      const [, species, breed] = style.split(":");
+      ctx.translate(w / 2, h * 0.66);
+      ctx.scale(scale * 1.35, scale * 1.35);
+      drawPet(ctx, { x: 0, y: 0, species, breed, state: "idle", facing: 1, walkPhase: 0 }, 0);
+    } else {
+      ctx.translate(w / 2, h * 0.84);
+      ctx.scale(scale * 1.4, scale * 1.4);
+      drawCharacter(ctx, 0, 0, style, "down", animPhase, animPhase > 0, 0, customCfg);
+    }
+    ctx.restore();
+  }
+
+  // ==================== EXPERIENCE CHEST ====================
+  function drawChest(ctx, px, py, state, time) {
+    ctx.save();
+    ctx.translate(Math.round(px), Math.round(py));
+
+    if (state === "unlocked") {
+      const pulse = 0.55 + Math.sin(time * 5) * 0.35;
+      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+      grad.addColorStop(0, `rgba(255, 215, 70, ${pulse})`);
+      grad.addColorStop(1, "rgba(255, 215, 70, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "#b8b09c";
+    roundRect(ctx, -18, -8, 36, 22, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#7c7463";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const bounce = state === "unlocked" ? Math.abs(Math.sin(time * 4)) * 3 : 0;
+
+    ctx.fillStyle = state === "locked" ? "#6d5648" : "#9c5523";
+    roundRect(ctx, -14, -10 - bounce, 28, 18, 3);
+    ctx.fill();
+    ctx.strokeStyle = "#3c1e0c";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (state === "opened") {
+      ctx.fillStyle = "#c97432";
+      roundRect(ctx, -15, -20, 30, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffe566";
+      ctx.fillRect(-11, -10, 22, 6);
+    } else {
+      ctx.fillStyle = state === "locked" ? "#846b5a" : "#bf692b";
+      roundRect(ctx, -15, -15 - bounce, 30, 9, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = state === "locked" ? "#9aa0a6" : "#f5c242";
+      ctx.fillRect(-10, -15 - bounce, 4, 23);
+      ctx.fillRect(6, -15 - bounce, 4, 23);
+      ctx.fillStyle = state === "locked" ? "#d64545" : "#ffd700";
+      ctx.fillRect(-3, -9 - bounce, 6, 7);
+    }
+
+    if (state === "unlocked") {
+      ctx.fillStyle = "#fff4a3";
+      for (let i = 0; i < 3; i++) {
+        const ang = time * 2.5 + i * 2.1;
+        ctx.fillRect(Math.cos(ang) * 18 - 2, -14 + Math.sin(ang * 1.4) * 7 - 2, 4, 4);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ==================== BUILDINGS ====================
+  function drawBuilding(ctx, b, T) {
+    const x = b.x * T;
+    const y = b.y * T;
+    const w = b.w * T;
+    const h = b.h * T;
+
+    ctx.save();
+    // Drop shadow
+    ctx.fillStyle = "rgba(18, 28, 22, 0.26)";
+    roundRect(ctx, x + 7, y + 11, w, h, 8);
+    ctx.fill();
+
+    // Wall
+    ctx.fillStyle = b.wallColor || "#f8ecd7";
+    roundRect(ctx, x, y + 22, w, h - 22, 6);
+    ctx.fill();
+    ctx.strokeStyle = "#4d3221";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Subtle stone base plinth
+    ctx.fillStyle = "rgba(92, 68, 48, 0.14)";
+    ctx.fillRect(x + 2, y + h - 10, w - 4, 8);
+
+    // Roof
+    ctx.fillStyle = b.roofColor || "#005f69";
+    roundRect(ctx, x - 4, y, w + 8, 34, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#2d1a0f";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Roof tile shimmer lines
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillRect(x + 4, y + 5, w - 8, 5);
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    ctx.fillRect(x + 2, y + 25, w - 4, 4);
+
+    // Accent trim
+    ctx.fillStyle = b.accentColor || "#f26f33";
+    ctx.fillRect(x + 2, y + 32, w - 4, 5);
+
+    // Windows (1 or 2 rows if tall building!)
+    const winCols = Math.max(2, Math.floor((w - 36) / 34));
+    const spacing = (w - 32) / winCols;
+    const rows = h >= 180 ? 2 : 1;
+    for (let r = 0; r < rows; r++) {
+      const wy = y + 46 + r * 30;
+      for (let i = 0; i < winCols; i++) {
+        const wx = x + 16 + i * spacing + (spacing - 20) / 2;
+        if (wy + 18 < y + h - 32) {
+          ctx.fillStyle = "#b7e4f9";
+          ctx.fillRect(wx, wy, 20, 18);
+          ctx.strokeStyle = "#4a3325";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(wx, wy, 20, 18);
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.fillRect(wx + 3, wy + 3, 5, 10);
+          // Cute flower box on lower windows
+          if (r === rows - 1 && i % 2 === 0) {
+            ctx.fillStyle = "#8c542e";
+            ctx.fillRect(wx - 2, wy + 18, 24, 4);
+            ctx.fillStyle = "#ff8fab";
+            ctx.fillRect(wx + 2, wy + 15, 4, 3);
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(wx + 12, wy + 15, 4, 3);
+          }
+        }
+      }
+    }
+
+    // Door + Awning
+    const doorW = Math.min(36, w * 0.24);
+    const doorX = x + (w - doorW) / 2;
+    const doorY = y + h - 32;
+    ctx.fillStyle = b.doorColor || "#6d4026";
+    roundRect(ctx, doorX, doorY, doorW, 32, 4);
+    ctx.fill();
+    ctx.strokeStyle = "#2e190d";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#d9f4ff";
+    ctx.fillRect(doorX + 5, doorY + 5, doorW - 10, 12);
+
+    // Striped mini awning over door
+    ctx.fillStyle = b.accentColor || "#f26f33";
+    roundRect(ctx, doorX - 6, doorY - 7, doorW + 12, 8, 3);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillRect(doorX, doorY - 7, 6, 8);
+    ctx.fillRect(doorX + doorW - 6, doorY - 7, 6, 8);
+
+    // Signboard
+    if (b.label) {
+      ctx.font = "800 11px 'Be Vietnam Pro', sans-serif";
+      const tw = ctx.measureText(b.label).width;
+      const bw = Math.min(w + 18, tw + 18);
+      const bx = x + (w - bw) / 2;
+      const by = y + 8;
+      ctx.fillStyle = "#fff8e7";
+      roundRect(ctx, bx, by, bw, 20, 5);
+      ctx.fill();
+      ctx.strokeStyle = "#5c3317";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#173c40";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(b.label, x + w / 2, by + 10.5, bw - 8);
+    }
+    ctx.restore();
+  }
+
+  // ==================== SCENIC CITY & STARDEW PROPS ====================
+  function drawLampPost(ctx, px, py, time) {
+    ctx.save();
+    ctx.translate(px, py);
+    // Warm glow halo
+    const glow = 0.22 + Math.sin(time * 2 + px) * 0.04;
+    const grad = ctx.createRadialGradient(0, -24, 2, 0, -24, 24);
+    grad.addColorStop(0, `rgba(255, 224, 122, ${glow})`);
+    grad.addColorStop(1, "rgba(255, 224, 122, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, -24, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Base & Pole
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 10, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#36414c";
+    ctx.fillRect(-2, -22, 4, 32);
+    ctx.fillRect(-5, 6, 10, 4);
+    // Lantern
+    ctx.fillStyle = "#ffe57f";
+    roundRect(ctx, -5, -30, 10, 9, 3);
+    ctx.fill();
+    ctx.strokeStyle = "#2b333b";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBench(ctx, px, py) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    roundRect(ctx, -18, 4, 36, 9, 3);
+    ctx.fill();
+    // Legs
+    ctx.fillStyle = "#3d291a";
+    ctx.fillRect(-15, -2, 4, 12);
+    ctx.fillRect(11, -2, 4, 12);
+    // Wooden slats
+    ctx.fillStyle = "#b5743c";
+    roundRect(ctx, -18, -8, 36, 7, 2);
+    ctx.fill();
+    ctx.fillStyle = "#965a2a";
+    roundRect(ctx, -18, -1, 36, 6, 2);
+    ctx.fill();
+    ctx.strokeStyle = "#4d2a15";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-18, -8, 36, 13);
+    ctx.restore();
+  }
+
+  function drawCafeUmbrella(ctx, px, py, color = "#e76f51") {
+    ctx.save();
+    ctx.translate(px, py);
+    // Shadow
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.beginPath();
+    ctx.ellipse(3, 8, 18, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Wooden chairs
+    ctx.fillStyle = "#9c6644";
+    ctx.fillRect(-19, -2, 7, 8);
+    ctx.fillRect(12, -2, 7, 8);
+    // Table
+    ctx.fillStyle = "#ddb892";
+    ctx.beginPath();
+    ctx.arc(0, 2, 10, 0, Math.PI * 2);
+    ctx.fill();
+    // Umbrella canopy
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, -10, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff8ee";
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.arc(0, -10, 17, i * Math.PI / 2, i * Math.PI / 2 + Math.PI / 4);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = "#4d2a16";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -10, 17, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.arc(0, -10, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFoodCart(ctx, px, py, title = "BÁNH MÌ") {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = "rgba(0,0,0,0.24)";
+    roundRect(ctx, -20, 6, 40, 10, 4);
+    ctx.fill();
+    // Cart body
+    ctx.fillStyle = "#f4a261";
+    roundRect(ctx, -18, -10, 36, 20, 4);
+    ctx.fill();
+    ctx.strokeStyle = "#5c2e0a";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Glass display
+    ctx.fillStyle = "#d9f4ff";
+    ctx.fillRect(-14, -7, 28, 8);
+    // Striped roof
+    ctx.fillStyle = "#e63946";
+    roundRect(ctx, -21, -21, 42, 11, 4);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-12, -21, 7, 11);
+    ctx.fillRect(5, -21, 7, 11);
+    // Wheels
+    ctx.fillStyle = "#222";
+    ctx.beginPath();
+    ctx.arc(-11, 11, 4, 0, Math.PI * 2);
+    ctx.arc(11, 11, 4, 0, Math.PI * 2);
+    ctx.fill();
+    // Label
+    ctx.fillStyle = "#4a1c00";
+    ctx.font = "800 7.5px 'Be Vietnam Pro', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(title, 0, 7);
+    ctx.restore();
+  }
+
+  function drawFlowerBed(ctx, px, py) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = "#8c5a34";
+    roundRect(ctx, -18, -8, 36, 16, 5);
+    ctx.fill();
+    ctx.fillStyle = "#4d7c41";
+    roundRect(ctx, -15, -5, 30, 10, 3);
+    ctx.fill();
+    const colors = ["#ff6b8b", "#ffd166", "#a855f7", "#fb923c", "#ffffff"];
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = colors[i];
+      ctx.beginPath();
+      ctx.arc(-11 + i * 5.5, (i % 2 === 0 ? -2 : 2), 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGreenBin(ctx, px, py) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = "#2f9e5b";
+    roundRect(ctx, -10, -8, 9, 14, 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5b942";
+    roundRect(ctx, 1, -8, 9, 14, 2);
+    ctx.fill();
+    ctx.strokeStyle = "#1b4332";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-10, -8, 9, 14);
+    ctx.strokeRect(1, -8, 9, 14);
+    ctx.restore();
+  }
+
+  function drawMotorbike(ctx, px, py, color = "#e63946") {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 13, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#222";
+    ctx.fillRect(-11, 2, 6, 5);
+    ctx.fillRect(5, 2, 6, 5);
+    ctx.fillStyle = color;
+    roundRect(ctx, -10, -4, 20, 8, 3);
+    ctx.fill();
+    ctx.fillStyle = "#2c2c2c";
+    ctx.fillRect(-7, -6, 9, 4);
+    ctx.fillStyle = "#cfd6dc";
+    ctx.fillRect(6, -9, 3, 6);
+    ctx.restore();
+  }
+
+  // ==================== VEHICLES ====================
+  function drawCoachBus(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    roundRect(ctx, x + 4, y + 8, w, h, 10);
+    ctx.fill();
+
+    ctx.fillStyle = "#f26522";
+    roundRect(ctx, x, y, w, h, 10);
+    ctx.fill();
+    ctx.strokeStyle = "#6e2505";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#ff9d5c";
+    ctx.fillRect(x + 10, y + 4, w - 20, 7);
+
+    ctx.fillStyle = "#a8e1f7";
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(x + 14 + i * 34, y + 16, 26, 18);
+    }
+    ctx.fillStyle = "#d4f3ff";
+    roundRect(ctx, x + w - 28, y + 12, 22, h - 24, 5);
+    ctx.fill();
+
+    ctx.fillStyle = "#222";
+    ctx.fillRect(x + 26, y + h - 6, 28, 9);
+    ctx.fillRect(x + w - 58, y + h - 6, 28, 9);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 10px 'Be Vietnam Pro', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("XE KHÁCH VĨNH LONG → TP.HCM", x + (w - 30) / 2, y + 48);
+    ctx.restore();
+  }
+
+  function drawShuttleBus(ctx, x, y, dirX) {
+    const w = 108;
+    const h = 44;
+    ctx.save();
+    ctx.translate(x, y);
+    if (dirX < 0) {
+      ctx.scale(-1, 1);
+      ctx.translate(-w, 0);
+    }
+
+    ctx.fillStyle = "rgba(0,0,0,0.26)";
+    roundRect(ctx, 3, 6, w, h, 8);
+    ctx.fill();
+
+    ctx.fillStyle = "#006975";
+    roundRect(ctx, 0, 0, w, h, 8);
+    ctx.fill();
+    ctx.strokeStyle = "#00353b";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#f26f33";
+    ctx.fillRect(2, h - 13, w - 4, 6);
+
+    ctx.fillStyle = "#c7f2ff";
+    for (let i = 0; i < 3; i++) {
+      ctx.fillRect(10 + i * 25, 8, 20, 13);
+    }
+    ctx.fillStyle = "#e3f8ff";
+    ctx.fillRect(w - 18, 7, 13, 18);
+    ctx.fillStyle = "#fff282";
+    ctx.fillRect(w - 3, 28, 4, 7);
+
+    ctx.fillStyle = "#1d1d1d";
+    ctx.fillRect(16, h - 4, 18, 7);
+    ctx.fillRect(w - 34, h - 4, 18, 7);
+
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 9px 'Be Vietnam Pro', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("UEH SHUTTLE BUS", x + w / 2, y + 36);
+    ctx.restore();
+  }
+
+  function drawTree(ctx, px, py, variant, time) {
+    const sway = Math.sin(time * 1.6 + px * 0.05) * 1.8;
+    ctx.save();
+    ctx.translate(px, py);
+
+    ctx.fillStyle = "rgba(16, 36, 20, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 17, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#6e4326";
+    ctx.fillRect(-4, -4, 8, 16);
+    ctx.fillStyle = "#523018";
+    ctx.fillRect(1, -4, 3, 16);
+
+    const palettes = {
+      sakura: ["#f2849e", "#ffb3c6", "#ffd6e0"],
+      gold:   ["#e09f3e", "#f7c948", "#ffe89e"],
+      pine:   ["#1f5c3a", "#2d7a4c", "#459e65"],
+      green:  ["#2d7a47", "#44a05b", "#6ec173"]
+    };
+    const [c1, c2, c3] = palettes[variant] || palettes.green;
+
+    ctx.fillStyle = c1;
+    ctx.beginPath();
+    ctx.arc(sway, -15, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c2;
+    ctx.beginPath();
+    ctx.arc(-6 + sway, -19, 12, 0, Math.PI * 2);
+    ctx.arc(6 + sway, -16, 11.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c3;
+    ctx.beginPath();
+    ctx.arc(-2 + sway, -23, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSignpost(ctx, px, py) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 9, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#6b3e26";
+    ctx.fillRect(-3, -2, 6, 14);
+    ctx.fillStyle = "#c98b4e";
+    roundRect(ctx, -13, -15, 26, 15, 3);
+    ctx.fill();
+    ctx.strokeStyle = "#4d2a16";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#4d2a16";
+    ctx.fillRect(-9, -11, 18, 2);
+    ctx.fillRect(-9, -6, 13, 2);
+    ctx.restore();
+  }
+
+  function drawFountain(ctx, x, y, w, h, time) {
+    ctx.save();
+    ctx.fillStyle = "#ddd6c7";
+    roundRect(ctx, x, y, w, h, 16);
+    ctx.fill();
+    ctx.strokeStyle = "#7e786b";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#33a8b8";
+    roundRect(ctx, x + 8, y + 8, w - 16, h - 16, 12);
+    ctx.fill();
+
+    const r = (time * 18) % 24;
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, y + h / 2, 8 + r, 5 + r * 0.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f26f33";
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + h / 2, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d9faff";
+    const jet = Math.sin(time * 8) * 2.5;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + h / 2 - 5 + jet, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBusShelter(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(x + 4, y + 6, w, h);
+    ctx.fillStyle = "#005f69";
+    roundRect(ctx, x, y, w, h - 6, 5);
+    ctx.fill();
+    ctx.strokeStyle = "#00353b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#f26f33";
+    ctx.fillRect(x + 4, y + 4, w - 8, 5);
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 9px 'Be Vietnam Pro', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("TRẠM UEH SHUTTLE BUS", x + w / 2, y + 20);
+    ctx.restore();
+  }
+
+  return {
+    setPlayerAppearance,
+    drawCharacter,
+    drawPet,
+    drawDuck,
+    drawPortrait,
+    drawChest,
+    drawBuilding,
+    drawCoachBus,
+    drawShuttleBus,
+    drawTree,
+    drawSignpost,
+    drawFountain,
+    drawBusShelter,
+    drawLampPost,
+    drawBench,
+    drawCafeUmbrella,
+    drawFoodCart,
+    drawFlowerBed,
+    drawGreenBin,
+    drawMotorbike
+  };
+})();
+
+
+/* ===== js/world.js ===== */
+/* ============================================================================
+ * UEH VALLEY — EXPANDED 96x70 SCENIC OPEN WORLD, PROPS, CANAL & ROAMING PETS
+ * ============================================================================ */
+
+window.World = (function () {
+  const CFG = window.GAME_DATA.world;
+  const COLS = CFG.cols;
+  const ROWS = CFG.rows;
+  const T = CFG.tileSize;
+
+  const TILE = {
+    GRASS: 0,
+    ROAD_H: 1,
+    ROAD_V: 2,
+    ROAD_CROSS: 3,
+    SIDEWALK: 4,
+    PLAZA: 5,
+    CONCRETE: 6,
+    PARK_PATH: 7,
+    WATER: 8,
+    BRIDGE: 9,
+    FLOWERS: 10,
+    COURT: 11
+  };
+
+  const grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+  const solid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+
+  const buildings = [
+    // Z1: Bến Xe Miền Tây
+    { x: 6, y: 49, w: 10, h: 5, label: "BẾN XE MIỀN TÂY", roofColor: "#d95d26", wallColor: "#fbf1dd", accentColor: "#005f69" },
+    // Z2: Khu Phố Trọ & KTX UEH
+    { x: 5, y: 5, w: 11, h: 7, label: "KÝ TÚC XÁ UEH", roofColor: "#005f69", wallColor: "#f7f3e8", accentColor: "#f26f33" },
+    { x: 18, y: 5, w: 9, h: 6, label: "NHÀ TRỌ HẺM XANH", roofColor: "#b84a39", wallColor: "#fae8ce", accentColor: "#e6b85c" },
+    { x: 5, y: 27, w: 8, h: 6, label: "DÃY TRỌ SINH VIÊN", roofColor: "#c85a32", wallColor: "#f8ead6", accentColor: "#d99b43" },
+    { x: 17, y: 27, w: 8, h: 5, label: "QUẦY NỘI TRÚ DSA", roofColor: "#0d7c87", wallColor: "#eef8f7", accentColor: "#f26f33" },
+    // Z3: Quảng Trường Campus UEH
+    { x: 36, y: 25, w: 11, h: 6, label: "UEH CAMPUS A · B", roofColor: "#005f69", wallColor: "#fdf7eb", accentColor: "#f26f33" },
+    { x: 51, y: 25, w: 11, h: 6, label: "SMART LIBRARY UEH", roofColor: "#1b4965", wallColor: "#eff6fa", accentColor: "#5fa8d3" },
+    // Z4: Phố Việc Làm & Hướng Nghiệp
+    { x: 77, y: 49, w: 13, h: 6, label: "CAREER HUB · VIỆC LÀM UEH", roofColor: "#005f69", wallColor: "#f2f9fa", accentColor: "#f5b942" },
+    { x: 70, y: 55, w: 6, h: 5, label: "CAFÉ SÁCH", roofColor: "#7f4f24", wallColor: "#faedcd", accentColor: "#d4a373" },
+    // Z5: Công Viên Kết Nối & Vườn An Yên
+    { x: 38, y: 5, w: 12, h: 5, label: "NGÀY HỘI CLB UEH", roofColor: "#e76f51", wallColor: "#fff4e6", accentColor: "#2a9d8f" },
+    { x: 74, y: 5, w: 12, h: 5, label: "VƯỜN AN YÊN · DSA", roofColor: "#2d6a4f", wallColor: "#edf6f0", accentColor: "#95d5b2" },
+    // Z6: Cơ Sở N — UEH Green Campus
+    { x: 73, y: 25, w: 11, h: 6, label: "CƠ SỞ N · GREEN CAMPUS", roofColor: "#14746f", wallColor: "#eef9f4", accentColor: "#f26f33" },
+    // Z7: Phố Ăn Vặt & Bờ Kênh Mekong
+    { x: 37, y: 49, w: 10, h: 5, label: "CĂN TIN & TRÀ SỮA UEH", roofColor: "#e07a5f", wallColor: "#fff5e4", accentColor: "#f2cc8f" },
+    { x: 52, y: 49, w: 10, h: 5, label: "HỘI QUÁN MEKONG", roofColor: "#3d8b6e", wallColor: "#f2faf4", accentColor: "#f4a261" }
+  ];
+
+  const coachBus = { x: 5, y: 56, w: 7, h: 2 };
+  const fountain = { x: 47, y: 33, w: 4, h: 3 };
+  const busShelter = { x: 42, y: 40, w: 5, h: 1 };
+
+  const trees = [];
+  const props = []; // { type, x, y, color?, title?, solid? }
+  const petals = [];
+  const clouds = [];
+
+  // Swimming Ducks on Lotus Pond & Mekong Canal
+  const ducks = [
+    { x: 58 * T, y: 9.5 * T, minX: 57 * T, maxX: 63 * T, dir: 1, speed: 18 },
+    { x: 38 * T, y: 63.5 * T, minX: 34 * T, maxX: 46 * T, dir: 1, speed: 22 },
+    { x: 56 * T, y: 63.8 * T, minX: 52 * T, maxX: 63 * T, dir: -1, speed: 20 },
+    { x: 78 * T, y: 63.5 * T, minX: 72 * T, maxX: 88 * T, dir: 1, speed: 24 }
+  ];
+
+  // Living Roaming Cats & Dogs
+  const pets = window.GAME_DATA.pets.map((p) => ({
+    ...p,
+    x: p.x * T + T / 2,
+    y: p.y * T + T / 2,
+    homePxX: p.homeX * T + T / 2,
+    homePxY: p.homeY * T + T / 2,
+    targetX: p.x * T + T / 2,
+    targetY: p.y * T + T / 2,
+    state: Math.random() < 0.5 ? "walk" : "idle", // "walk" | "idle" | "sleep"
+    timer: 1 + Math.random() * 2.5,
+    facing: Math.random() < 0.5 ? 1 : -1,
+    speed: p.species === "dog" ? 56 : 42,
+    walkPhase: Math.random() * 6
+  }));
+
+  // Living UEH Shuttle Bus along Đại lộ UEH (y=42..45)
+  const shuttleBus = {
+    x: 24 * T,
+    y: 42.15 * T,
+    dir: 1,
+    speed: 108,
+    honkCooldown: 0,
+    pauseTimer: 0
+  };
+
+  function fillRectTile(x1, y1, x2, y2, tileType) {
+    for (let y = Math.max(0, y1); y <= Math.min(ROWS - 1, y2); y++) {
+      for (let x = Math.max(0, x1); x <= Math.min(COLS - 1, x2); x++) {
+        grid[y][x] = tileType;
+      }
+    }
+  }
+
+  function markSolidRect(x, y, w, h) {
+    for (let r = y; r < y + h; r++) {
+      for (let c = x; c < x + w; c++) {
+        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) solid[r][c] = 1;
+      }
+    }
+  }
+
+  function addProp(type, x, y, opts = {}) {
+    if (x < 2 || x >= COLS - 2 || y < 2 || y >= ROWS - 2) return;
+    props.push({ type, x, y, ...opts });
+    if (opts.solid) solid[y][x] = 1;
+  }
+
+  function buildWorld() {
+    // 1. Base meadow grass
+    fillRectTile(0, 0, COLS - 1, ROWS - 1, TILE.GRASS);
+
+    // 2. District grounds & plazas
+    fillRectTile(4, 48, 27, 60, TILE.CONCRETE);      // Z1: Bến Xe Miền Tây
+    fillRectTile(4, 4, 27, 19, TILE.SIDEWALK);       // Z2 North: KTX & Hẻm Xanh
+    fillRectTile(4, 25, 27, 40, TILE.SIDEWALK);      // Z2 South: Trọ & Quầy DSA
+    fillRectTile(34, 24, 63, 40, TILE.PLAZA);        // Z3: Quảng Trường UEH
+    fillRectTile(70, 48, 92, 60, TILE.SIDEWALK);     // Z4: Phố Việc Làm & Café Sách
+    fillRectTile(35, 48, 63, 59, TILE.SIDEWALK);     // Z7: Phố Ăn Vặt & Hội Quán
+    fillRectTile(71, 31, 84, 38, TILE.PARK_PATH);    // Z6: Sân Cơ Sở N
+    fillRectTile(86, 26, 92, 33, TILE.COURT);        // Z6: Sân Bóng Rổ UEH
+
+    // Z5: Community Park stone paths & Lotus Pond
+    fillRectTile(34, 12, 91, 14, TILE.PARK_PATH);
+    fillRectTile(42, 10, 45, 20, TILE.PARK_PATH);
+    fillRectTile(78, 10, 81, 20, TILE.PARK_PATH);
+    fillRectTile(59, 15, 63, 20, TILE.PARK_PATH);
+    fillRectTile(56, 7, 64, 13, TILE.WATER);         // Lotus Pond
+    fillRectTile(60, 13, 62, 15, TILE.BRIDGE);       // Lotus Pond Wooden Bridge
+
+    // 3. Scenic Mekong–Saigon Canal running across the south (y=62..65)
+    fillRectTile(3, 62, COLS - 4, 65, TILE.WATER);
+
+    // 4. Main paved avenues
+    fillRectTile(2, 42, COLS - 3, 45, TILE.ROAD_H);  // Đại lộ UEH (Shuttle Bus)
+    fillRectTile(2, 21, COLS - 3, 23, TILE.ROAD_H);  // Đường Công Viên Bắc
+    fillRectTile(29, 3, 32, ROWS - 3, TILE.ROAD_V);  // Đại lộ Tây
+    fillRectTile(65, 16, 68, ROWS - 3, TILE.ROAD_V); // Đại lộ Đông
+
+    // Canal Bridges (walkable!)
+    fillRectTile(29, 62, 32, 65, TILE.BRIDGE);
+    fillRectTile(65, 62, 68, 65, TILE.BRIDGE);
+    fillRectTile(48, 61, 50, 66, TILE.BRIDGE);       // Footbridge to south bank promenade
+    fillRectTile(34, 66, 63, 67, TILE.PARK_PATH);    // South canal riverside walk
+
+    // Intersections
+    [[29, 42], [65, 42], [29, 21], [65, 21]].forEach(([cx, cy]) => {
+      fillRectTile(cx, cy, cx + 3, cy + (cy === 21 ? 2 : 3), TILE.ROAD_CROSS);
+    });
+
+    // 5. Lush wildflower patches
+    const flowerSpots = [
+      [35, 6], [36, 7], [52, 6], [53, 8], [67, 6], [70, 7], [88, 7], [89, 10],
+      [88, 16], [36, 17], [54, 17], [70, 17], [70, 26], [71, 28], [86, 36],
+      [89, 37], [91, 36], [35, 60], [43, 60], [56, 60], [62, 60], [10, 60], [20, 60],
+      [75, 60], [85, 60], [34, 26], [63, 26], [35, 34], [62, 34]
+    ];
+    flowerSpots.forEach(([fx, fy]) => {
+      if (grid[fy] && grid[fy][fx] === TILE.GRASS) grid[fy][fx] = TILE.FLOWERS;
+    });
+
+    // 6. Solid buildings, coach bus, fountain, water & borders
+    for (let c = 0; c < COLS; c++) {
+      solid[0][c] = 1; solid[1][c] = 1;
+      solid[ROWS - 1][c] = 1; solid[ROWS - 2][c] = 1;
+      if (c % 3 === 1) {
+        trees.push({ x: c, y: 1, variant: c > 55 ? "sakura" : c % 2 === 0 ? "gold" : "green" });
+        trees.push({ x: c, y: ROWS - 2, variant: c % 6 === 1 ? "pine" : "green" });
+      }
+    }
+    for (let r = 2; r < ROWS - 2; r++) {
+      solid[r][0] = 1; solid[r][1] = 1;
+      solid[r][COLS - 1] = 1; solid[r][COLS - 2] = 1;
+      if (r % 3 === 1 && (r < 41 || r > 46) && (r < 20 || r > 24)) {
+        trees.push({ x: 1, y: r, variant: r < 22 ? "gold" : "green" });
+        trees.push({ x: COLS - 2, y: r, variant: r < 22 ? "sakura" : "pine" });
+      }
+    }
+
+    buildings.forEach((b) => markSolidRect(b.x, b.y, b.w, b.h));
+    markSolidRect(coachBus.x, coachBus.y, coachBus.w, coachBus.h);
+    markSolidRect(fountain.x, fountain.y, fountain.w, fountain.h);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (grid[r][c] === TILE.WATER) solid[r][c] = 1;
+      }
+    }
+
+    // 7. Interior Scenic Trees (varied green, sakura, golden trumpet, pine!)
+    const scenicTrees = [
+      // Community Park (North)
+      [34, 4, "green"], [52, 4, "gold"], [67, 4, "sakura"], [89, 4, "sakura"],
+      [91, 16, "sakura"], [34, 15, "gold"], [53, 16, "green"], [71, 16, "sakura"], [87, 16, "gold"],
+      // Housing & KTX
+      [16, 12, "green"], [27, 13, "gold"], [4, 15, "green"], [4, 37, "green"], [26, 38, "gold"],
+      // UEH Plaza
+      [34, 25, "green"], [63, 25, "gold"], [34, 37, "gold"], [63, 37, "green"],
+      // Cơ Sở N Green Campus
+      [70, 25, "pine"], [85, 25, "green"], [70, 39, "gold"], [92, 38, "pine"], [84, 38, "green"],
+      // Bus Station & Career Hub
+      [27, 49, "green"], [4, 59, "green"], [92, 49, "gold"], [70, 48, "green"],
+      // Canal & Food District
+      [35, 59, "sakura"], [45, 59, "green"], [53, 59, "gold"], [63, 59, "sakura"],
+      [12, 60, "green"], [22, 60, "gold"], [76, 60, "green"], [87, 60, "sakura"]
+    ];
+    scenicTrees.forEach(([tx, ty, variant]) => {
+      if (!solid[ty][tx]) {
+        trees.push({ x: tx, y: ty, variant });
+        solid[ty][tx] = 1;
+      }
+    });
+
+    // 8. Rich City & Stardew Props (Street lamps, Benches, Café Umbrellas, Food Carts, Flower Beds, Bins, Bikes)
+    // Street lamps along Đại lộ UEH & Công Viên
+    [10, 20, 37, 51, 61, 75, 86].forEach((lx) => {
+      addProp("lamp", lx, 41);
+      addProp("lamp", lx, 46);
+    });
+    [12, 24, 40, 56, 74, 88].forEach((lx) => addProp("lamp", lx, 20));
+
+    // Park & Riverside Benches
+    [[39, 16], [56, 16], [66, 16], [83, 16], [42, 60], [56, 60], [45, 31], [52, 31], [75, 38]].forEach(([bx, by]) => {
+      addProp("bench", bx, by, { solid: true });
+    });
+
+    // Café Umbrellas & Outdoor Tables (UEH Cà Phê Bệt, Café Sách, Phố Ăn Vặt)
+    addProp("umbrella", 36, 35, { color: "#00737f", solid: true });
+    addProp("umbrella", 39, 36, { color: "#f26f33", solid: true });
+    addProp("umbrella", 77, 58, { color: "#e76f51", solid: true });
+    addProp("umbrella", 80, 58, { color: "#2a9d8f", solid: true });
+    addProp("umbrella", 40, 56, { color: "#f26f33", solid: true });
+    addProp("umbrella", 44, 56, { color: "#00737f", solid: true });
+    addProp("umbrella", 55, 56, { color: "#2f9e5b", solid: true });
+    addProp("umbrella", 59, 56, { color: "#e9b44c", solid: true });
+
+    // Saigon Street Food Carts
+    addProp("cart", 19, 50, { title: "BÁNH MÌ", solid: true });
+    addProp("cart", 15, 16, { title: "HỦ TIẾU", solid: true });
+    addProp("cart", 49, 51, { title: "TRÀ SỮA", solid: true });
+
+    // Flower Beds
+    [[35, 31], [62, 31], [72, 31], [84, 31], [7, 13], [14, 13], [48, 11], [73, 11]].forEach(([fx, fy]) => {
+      addProp("flowerbed", fx, fy);
+    });
+
+    // UEH Green Campus Recycling Bins
+    [[47, 40], [79, 32], [85, 35], [47, 54], [61, 40]].forEach(([gx, gy]) => {
+      addProp("bin", gx, gy);
+    });
+
+    // Parked Student Motorbikes
+    addProp("bike", 7, 35, { color: "#e63946" });
+    addProp("bike", 10, 35, { color: "#0077b6" });
+    addProp("bike", 25, 29, { color: "#f4a261" });
+    addProp("bike", 71, 53, { color: "#2a9d8f" });
+    addProp("bike", 35, 53, { color: "#e9c46a" });
+
+    // 9. Ambient Petals & Clouds
+    for (let i = 0; i < 48; i++) {
+      petals.push({
+        x: Math.random() * COLS * T,
+        y: Math.random() * ROWS * T,
+        vx: 10 + Math.random() * 14,
+        vy: 6 + Math.random() * 10,
+        size: 3 + Math.random() * 2.5,
+        color: i % 3 === 0 ? "#ffb3c6" : i % 3 === 1 ? "#ffe066" : "#a7f3d0",
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    for (let i = 0; i < 8; i++) {
+      clouds.push({
+        x: Math.random() * COLS * T,
+        y: Math.random() * ROWS * T,
+        w: 160 + Math.random() * 140,
+        h: 58 + Math.random() * 44,
+        speed: 8 + Math.random() * 7
+      });
+    }
+  }
+
+  function isSolidPixel(px, py) {
+    const c = Math.floor(px / T);
+    const r = Math.floor(py / T);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return true;
+    return solid[r][c] === 1;
+  }
+
+  function canStand(px, py) {
+    const hw = 9;
+    const hh = 7;
+    return (
+      !isSolidPixel(px - hw, py - hh) &&
+      !isSolidPixel(px + hw, py - hh) &&
+      !isSolidPixel(px - hw, py + hh) &&
+      !isSolidPixel(px + hw, py + hh)
+    );
+  }
+
+  function getZoneAt(tileX, tileY) {
+    for (const z of window.GAME_DATA.zones) {
+      if (
+        tileX >= z.bounds.x1 && tileX <= z.bounds.x2 &&
+        tileY >= z.bounds.y1 && tileY <= z.bounds.y2
+      ) {
+        return z;
+      }
+    }
+    return window.GAME_DATA.zones[2];
+  }
+
+  function updatePets(dt) {
+    for (const pet of pets) {
+      pet.timer -= dt;
+      if (pet.state === "walk") {
+        const dx = pet.targetX - pet.x;
+        const dy = pet.targetY - pet.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 6 || pet.timer <= 0) {
+          pet.state = Math.random() < 0.35 ? "sleep" : "idle";
+          pet.timer = 1.6 + Math.random() * 2.8;
+        } else {
+          const vx = (dx / dist) * pet.speed * dt;
+          const vy = (dy / dist) * pet.speed * dt;
+          pet.facing = vx >= 0 ? 1 : -1;
+          let moved = false;
+          if (canStand(pet.x + vx, pet.y)) { pet.x += vx; moved = true; }
+          if (canStand(pet.x, pet.y + vy)) { pet.y += vy; moved = true; }
+          pet.walkPhase += dt * (pet.species === "dog" ? 13 : 9);
+          if (!moved) {
+            pet.state = "idle";
+            pet.timer = 0.8;
+          }
+        }
+      } else if (pet.timer <= 0) {
+        // Pick a new nearby walkable spot around pet's neighborhood!
+        const ang = Math.random() * Math.PI * 2;
+        const rad = (1.5 + Math.random() * pet.radius) * T;
+        const tx = pet.homePxX + Math.cos(ang) * rad;
+        const ty = pet.homePxY + Math.sin(ang) * rad;
+        if (canStand(tx, ty)) {
+          pet.targetX = tx;
+          pet.targetY = ty;
+          pet.state = "walk";
+          pet.timer = 2.5 + Math.random() * 3.5;
+        } else {
+          pet.timer = 1.2;
+        }
+      }
+    }
+  }
+
+  function update(dt, player) {
+    const maxW = COLS * T;
+    const maxH = ROWS * T;
+
+    for (const p of petals) {
+      p.x += (p.vx + Math.sin(p.phase) * 5) * dt;
+      p.y += p.vy * dt;
+      p.phase += dt * 2.2;
+      if (p.x > maxW) p.x = -10;
+      if (p.y > maxH) p.y = -10;
+    }
+
+    for (const cl of clouds) {
+      cl.x += cl.speed * dt;
+      if (cl.x > maxW + 100) cl.x = -cl.w - 60;
+    }
+
+    for (const d of ducks) {
+      d.x += d.dir * d.speed * dt;
+      if (d.x > d.maxX) d.dir = -1;
+      if (d.x < d.minX) d.dir = 1;
+    }
+
+    updatePets(dt);
+
+    // UEH Shuttle Bus along Đại lộ UEH (y=42..45)
+    if (shuttleBus.honkCooldown > 0) shuttleBus.honkCooldown -= dt;
+    if (shuttleBus.pauseTimer > 0) {
+      shuttleBus.pauseTimer -= dt;
+      return;
+    }
+
+    const busCenterX = shuttleBus.x + 54;
+    const busCenterY = shuttleBus.y + 22;
+    const aheadX = busCenterX + shuttleBus.dir * 70;
+    if (Math.hypot(player.x - aheadX, player.y - busCenterY) < 42) {
+      if (shuttleBus.honkCooldown <= 0) {
+        window.SoundFX.honk();
+        shuttleBus.honkCooldown = 2.6;
+        if (window.onBusHonk) window.onBusHonk(busCenterX, shuttleBus.y - 10);
+      }
+      return;
+    }
+
+    shuttleBus.x += shuttleBus.dir * shuttleBus.speed * dt;
+    if (shuttleBus.dir > 0 && shuttleBus.x > (COLS - 5) * T) {
+      shuttleBus.dir = -1;
+      shuttleBus.y = 44.05 * T;
+    } else if (shuttleBus.dir < 0 && shuttleBus.x < 3 * T) {
+      shuttleBus.dir = 1;
+      shuttleBus.y = 42.15 * T;
+    }
+
+    if (Math.abs(shuttleBus.x - 42 * T) < 2.5 && shuttleBus.honkCooldown <= 0) {
+      shuttleBus.pauseTimer = 1.6;
+      shuttleBus.honkCooldown = 6;
+    }
+  }
+
+  function drawTerrain(ctx, camX, camY, viewW, viewH, time) {
+    const cStart = Math.max(0, Math.floor(camX / T) - 1);
+    const cEnd = Math.min(COLS - 1, Math.ceil((camX + viewW) / T) + 1);
+    const rStart = Math.max(0, Math.floor(camY / T) - 1);
+    const rEnd = Math.min(ROWS - 1, Math.ceil((camY + viewH) / T) + 1);
+
+    for (let r = rStart; r <= rEnd; r++) {
+      for (let c = cStart; c <= cEnd; c++) {
+        const t = grid[r][c];
+        const x = c * T;
+        const y = r * T;
+
+        switch (t) {
+          case TILE.GRASS:
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#6cb664" : "#64ae5d";
+            ctx.fillRect(x, y, T, T);
+            if ((r * 17 + c * 31) % 9 === 0) {
+              ctx.fillStyle = "#52994c";
+              ctx.fillRect(x + 6, y + 10, 3, 5);
+              ctx.fillRect(x + 10, y + 12, 3, 4);
+            }
+            if ((r * 23 + c * 13) % 29 === 0) {
+              ctx.fillStyle = "#fff3b0";
+              ctx.fillRect(x + 21, y + 8, 3, 3);
+            }
+            break;
+
+          case TILE.FLOWERS:
+            ctx.fillStyle = "#6cb664";
+            ctx.fillRect(x, y, T, T);
+            const fColor = (r + c) % 3 === 0 ? "#ffd166" : (r + c) % 3 === 1 ? "#ff8fab" : "#c77dff";
+            ctx.fillStyle = fColor;
+            ctx.fillRect(x + 6, y + 7, 5, 5);
+            ctx.fillRect(x + 19, y + 15, 5, 5);
+            ctx.fillRect(x + 10, y + 23, 4, 4);
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(x + 8, y + 9, 2, 2);
+            ctx.fillRect(x + 21, y + 17, 2, 2);
+            break;
+
+          case TILE.ROAD_H:
+            ctx.fillStyle = "#48515a";
+            ctx.fillRect(x, y, T, T);
+            if (r === 42 || r === 21) { ctx.fillStyle = "#cfd6dc"; ctx.fillRect(x, y, T, 3); }
+            if (r === 45 || r === 23) { ctx.fillStyle = "#cfd6dc"; ctx.fillRect(x, y + T - 3, T, 3); }
+            if ((r === 43 || r === 22) && c % 2 === 0) {
+              ctx.fillStyle = "#f4d35e";
+              ctx.fillRect(x + 4, y + T - 2, T - 8, 3);
+            }
+            break;
+
+          case TILE.ROAD_V:
+            ctx.fillStyle = "#48515a";
+            ctx.fillRect(x, y, T, T);
+            if (c === 29 || c === 65) { ctx.fillStyle = "#cfd6dc"; ctx.fillRect(x, y, 3, T); }
+            if (c === 32 || c === 68) { ctx.fillStyle = "#cfd6dc"; ctx.fillRect(x + T - 3, y, 3, T); }
+            if ((c === 30 || c === 66) && r % 2 === 0) {
+              ctx.fillStyle = "#f4d35e";
+              ctx.fillRect(x + T - 2, y + 4, 3, T - 8);
+            }
+            break;
+
+          case TILE.ROAD_CROSS:
+            ctx.fillStyle = "#4c5660";
+            ctx.fillRect(x, y, T, T);
+            if (r === 42 || r === 45 || r === 21 || r === 23) {
+              ctx.fillStyle = "rgba(255,255,255,0.28)";
+              ctx.fillRect(x + 5, y + 6, 6, T - 12);
+              ctx.fillRect(x + 19, y + 6, 6, T - 12);
+            }
+            break;
+
+          case TILE.SIDEWALK:
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#e7d8be" : "#dfd0b4";
+            ctx.fillRect(x, y, T, T);
+            ctx.strokeStyle = "rgba(130, 108, 78, 0.2)";
+            ctx.strokeRect(x + 0.5, y + 0.5, T - 1, T - 1);
+            break;
+
+          case TILE.PLAZA:
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#e8f3f0" : "#d8ece7";
+            ctx.fillRect(x, y, T, T);
+            ctx.strokeStyle = "rgba(0, 95, 105, 0.14)";
+            ctx.strokeRect(x + 0.5, y + 0.5, T - 1, T - 1);
+            break;
+
+          case TILE.CONCRETE:
+            ctx.fillStyle = (r + c) % 2 === 0 ? "#d2cfc6" : "#cac7be";
+            ctx.fillRect(x, y, T, T);
+            break;
+
+          case TILE.PARK_PATH:
+            ctx.fillStyle = "#e6cca0";
+            ctx.fillRect(x, y, T, T);
+            if ((r + c) % 2 === 0) {
+              ctx.fillStyle = "#d9ba86";
+              ctx.fillRect(x + 4, y + 4, 10, 8);
+              ctx.fillRect(x + 16, y + 18, 11, 9);
+            }
+            break;
+
+          case TILE.COURT:
+            ctx.fillStyle = "#d97343";
+            ctx.fillRect(x, y, T, T);
+            ctx.strokeStyle = "rgba(255,255,255,0.2)";
+            ctx.strokeRect(x + 0.5, y + 0.5, T - 1, T - 1);
+            break;
+
+          case TILE.WATER:
+            ctx.fillStyle = "#3ba9c4";
+            ctx.fillRect(x, y, T, T);
+            if (r === 62 || r === 7) {
+              ctx.fillStyle = "#2d8ea8";
+              ctx.fillRect(x, y, T, 4);
+            }
+            const waveX = (Math.sin(time * 2 + r + c) * 4) | 0;
+            ctx.fillStyle = "rgba(255,255,255,0.35)";
+            ctx.fillRect(x + 6 + waveX, y + 10, 12, 2);
+            if ((r * 7 + c * 13) % 6 === 0) {
+              ctx.fillStyle = "#2d936c";
+              ctx.beginPath();
+              ctx.arc(x + 16, y + 18, 7, 0.2, Math.PI * 1.9);
+              ctx.fill();
+              if ((r + c) % 2 === 0) {
+                ctx.fillStyle = "#ff8fab";
+                ctx.beginPath();
+                ctx.arc(x + 16, y + 16, 4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            break;
+
+          case TILE.BRIDGE:
+            ctx.fillStyle = "#a46a38";
+            ctx.fillRect(x, y, T, T);
+            ctx.fillStyle = "#7a4a24";
+            ctx.fillRect(x, y + 8, T, 2);
+            ctx.fillRect(x, y + 18, T, 2);
+            ctx.fillRect(x, y + 27, T, 2);
+            // Wooden handrail edges
+            if (c === 29 || c === 65 || c === 48 || c === 60) {
+              ctx.fillStyle = "#5c3317";
+              ctx.fillRect(x, y, 4, T);
+            }
+            if (c === 32 || c === 68 || c === 50 || c === 62) {
+              ctx.fillStyle = "#5c3317";
+              ctx.fillRect(x + T - 4, y, 4, T);
+            }
+            break;
+        }
+      }
+    }
+
+    // Basketball court white markings at Cơ Sở N (x:86..92, y:26..33)
+    const cx = 86 * T;
+    const cy = 26 * T;
+    const cw = 7 * T;
+    const ch = 8 * T;
+    ctx.save();
+    ctx.strokeStyle = "#fff8eb";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cx + 6, cy + 6, cw - 12, ch - 12);
+    ctx.beginPath();
+    ctx.moveTo(cx + 6, cy + ch / 2);
+    ctx.lineTo(cx + cw - 6, cy + ch / 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + cw / 2, cy + ch / 2, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "800 10px 'Be Vietnam Pro', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SÂN THỂ THAO UEH", cx + cw / 2, cy + ch / 2 + 4);
+
+    // Avenue label
+    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.font = "800 12px 'Be Vietnam Pro', sans-serif";
+    ctx.fillText("ĐẠI LỘ UEH — TUYẾN SHUTTLE BUS", 49 * T, 44.1 * T);
+    ctx.restore();
+  }
+
+  function drawAtmosphere(ctx, camX, camY, viewW, viewH) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+    for (const cl of clouds) {
+      if (cl.x + cl.w > camX && cl.x < camX + viewW && cl.y + cl.h > camY && cl.y < camY + viewH) {
+        ctx.beginPath();
+        ctx.ellipse(cl.x + cl.w / 2, cl.y + cl.h / 2, cl.w / 2, cl.h / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    for (const p of petals) {
+      if (p.x > camX - 10 && p.x < camX + viewW + 10 && p.y > camY - 10 && p.y < camY + viewH + 10) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.size, p.size * 0.65, p.phase, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  buildWorld();
+
+  return {
+    COLS, ROWS, T, TILE, grid, solid,
+    buildings, coachBus, fountain, busShelter,
+    trees, props, ducks, pets, shuttleBus,
+    canStand, getZoneAt, update, drawTerrain, drawAtmosphere
+  };
+})();
+
+
+/* ===== js/game.js ===== */
+/* ============================================================================
+ * UEH VALLEY: CHUYẾN XE TỪ MEKONG — MAIN ENGINE (CREATOR + PETS + 96x70 MAP)
+ * ============================================================================ */
+
+(function () {
+  const DATA = window.GAME_DATA;
+  const W = window.World;
+  const S = window.Sprites;
+  const SFX = window.SoundFX;
+  const T = W.T;
+  const SAVE_KEY = "ueh_valley_save_v2";
+
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+  const minimapCanvas = document.getElementById("minimap-canvas");
+  const mctx = minimapCanvas.getContext("2d");
+
+  // UI Elements
+  const titleScreen = document.getElementById("title-screen");
+  const hudLeft = document.getElementById("hud-left");
+  const hudRight = document.getElementById("hud-right");
+  const controlsBar = document.getElementById("controls-bar");
+  const mobileControls = document.getElementById("mobile-controls");
+  const interactPrompt = document.getElementById("interact-prompt");
+  const interactText = document.getElementById("interact-text");
+
+  const hudPlayerName = document.getElementById("hud-player-name");
+  const hudAvatar = document.getElementById("hud-avatar");
+  const statMoneyVal = document.getElementById("stat-money-val");
+  const statMoodBar = document.getElementById("stat-mood-bar");
+  const statMoodVal = document.getElementById("stat-mood-val");
+  const statXpBar = document.getElementById("stat-xp-bar");
+  const statXpVal = document.getElementById("stat-xp-val");
+  const zoneNameEl = document.getElementById("zone-name");
+  const chestCountEl = document.getElementById("chest-count");
+  const handbookBadgeEl = document.getElementById("handbook-badge");
+
+  // Character Creator UI
+  const creatorPreview = document.getElementById("creator-preview");
+  const creatorNameBadge = document.getElementById("creator-name-badge");
+  const inputPlayerName = document.getElementById("input-player-name");
+
+  // Dialogue Modal
+  const dialogueModal = document.getElementById("dialogue-modal");
+  const dialoguePortrait = document.getElementById("dialogue-portrait");
+  const dialogueSpeaker = document.getElementById("dialogue-speaker");
+  const dialogueRole = document.getElementById("dialogue-role");
+  const dialogueTag = document.getElementById("dialogue-tag");
+  const dialogueText = document.getElementById("dialogue-text");
+  const dialogueFeedback = document.getElementById("dialogue-feedback");
+  const dialogueChoices = document.getElementById("dialogue-choices");
+  const dialogueContinueRow = document.getElementById("dialogue-continue-row");
+  const btnDialogueNext = document.getElementById("btn-dialogue-next");
+
+  const chestModal = document.getElementById("chest-modal");
+  const handbookModal = document.getElementById("handbook-modal");
+  const questModal = document.getElementById("quest-modal");
+  const helpModal = document.getElementById("help-modal");
+  const endingModal = document.getElementById("ending-modal");
+
+  // ==================== CHARACTER CREATOR STATE ====================
+  let draftProfile = {
+    name: "Bé Út Mekong",
+    gender: "female",
+    shirt: "#00737f",
+    hair: "#2c1e18",
+    accessory: "none"
+  };
+
+  function updateCreatorPreview() {
+    const cleanName = (inputPlayerName.value || "").trim() || "Bé Út Mekong";
+    draftProfile.name = cleanName;
+    creatorNameBadge.textContent = cleanName;
+    S.setPlayerAppearance(draftProfile);
+    S.drawPortrait(creatorPreview, "player", draftProfile, worldTime * 5);
+  }
+
+  inputPlayerName.addEventListener("input", updateCreatorPreview);
+
+  document.querySelectorAll("#gender-group .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      document.querySelectorAll("#gender-group .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      draftProfile.gender = btn.dataset.gender;
+      updateCreatorPreview();
+    });
+  });
+
+  document.querySelectorAll("#shirt-group .swatch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      document.querySelectorAll("#shirt-group .swatch").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      draftProfile.shirt = btn.dataset.shirt;
+      updateCreatorPreview();
+    });
+  });
+
+  document.querySelectorAll("#hair-group .swatch").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      document.querySelectorAll("#hair-group .swatch").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      draftProfile.hair = btn.dataset.hair;
+      updateCreatorPreview();
+    });
+  });
+
+  document.querySelectorAll("#acc-group .seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      document.querySelectorAll("#acc-group .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      draftProfile.accessory = btn.dataset.acc;
+      updateCreatorPreview();
+    });
+  });
+
+  // ==================== GAME STATE ====================
+  let state = createDefaultState();
+
+  function createDefaultState(profile) {
+    const p = profile || { ...draftProfile };
+    return {
+      started: false,
+      introSeen: false,
+      endingShown: false,
+      profile: {
+        name: (p.name || "Bé Út Mekong").trim() || "Bé Út Mekong",
+        gender: p.gender || "female",
+        shirt: p.shirt || "#00737f",
+        hair: p.hair || "#2c1e18",
+        accessory: p.accessory || "none"
+      },
+      money: 3000,
+      mood: 80,
+      xp: 0,
+      completedNpcs: {},
+      pettedPets: {},
+      openedChests: {},
+      playerX: DATA.world.spawn.x * T,
+      playerY: DATA.world.spawn.y * T
+    };
+  }
+
+  const player = {
+    x: DATA.world.spawn.x * T,
+    y: DATA.world.spawn.y * T,
+    dir: "right",
+    speed: 185,
+    walkPhase: 0,
+    isMoving: false,
+    stepTimer: 0
+  };
+
+  const camera = { x: 0, y: 0, zoom: 1.2 };
+  const keys = {};
+  let clickTarget = null;
+  let compassTarget = null;
+  let nearestInteractable = null;
+  let activeModal = "title";
+  let currentZoneId = "bus_station";
+  let worldTime = 0;
+  let floatingTexts = [];
+  let pendingEndingCheck = false;
+
+  // Typewriter
+  let typewriterTimer = null;
+  let fullDialogueStr = "";
+  let isTyping = false;
+  let activeDialogueCb = null;
+
+  // ==================== PERSISTENCE ====================
+  function saveGame() {
+    state.playerX = player.x;
+    state.playerY = player.y;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function loadSavedGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.money === "number" && parsed.profile) return parsed;
+    } catch (_) {}
+    return null;
+  }
+
+  // ==================== HELPERS ====================
+  function fmtText(str) {
+    const name = (state.profile && state.profile.name) || "Bé Út Mekong";
+    return String(str || "").replace(/\{name\}/g, name);
+  }
+
+  function formatMoney(k) {
+    return k.toLocaleString("vi-VN") + "k";
+  }
+
+  function showToast(msg) {
+    const container = document.getElementById("toast-container");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3600);
+  }
+
+  function addFloatingText(x, y, text, color = "#ffd166") {
+    floatingTexts.push({ x, y, text, color, life: 1.8, maxLife: 1.8 });
+  }
+
+  window.onBusHonk = function (bx, by) {
+    addFloatingText(bx, by, "🚌 Bíp bíp! Nhường đường Shuttle Bus nha!", "#ffe066");
+  };
+
+  function isChestUnlocked(chest) {
+    const zone = DATA.zones.find((z) => z.id === chest.zoneId);
+    if (!zone || !zone.requiredNpcs.length) return true;
+    return zone.requiredNpcs.every((npcId) => !!state.completedNpcs[npcId]);
+  }
+
+  function getChestState(chest) {
+    if (state.openedChests[chest.id]) return "opened";
+    if (isChestUnlocked(chest)) return "unlocked";
+    return "locked";
+  }
+
+  function getOpenedChestCount() {
+    return Object.keys(state.openedChests).length;
+  }
+
+  function applyProfileToUI() {
+    S.setPlayerAppearance(state.profile);
+    hudPlayerName.textContent = state.profile.name;
+    S.drawPortrait(hudAvatar, "player", state.profile);
+  }
+
+  function updateHUD() {
+    statMoneyVal.textContent = formatMoney(state.money);
+    const clampedMood = Math.max(0, Math.min(100, state.mood));
+    statMoodBar.style.width = clampedMood + "%";
+    statMoodVal.textContent = clampedMood;
+
+    const xpPct = Math.min(100, Math.round((state.xp / 280) * 100));
+    statXpBar.style.width = xpPct + "%";
+    statXpVal.textContent = state.xp;
+
+    const opened = getOpenedChestCount();
+    chestCountEl.textContent = `${opened} / ${DATA.chests.length}`;
+    handbookBadgeEl.textContent = opened;
+  }
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    camera.zoom = window.innerWidth < 760 ? 1.0 : 1.2;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+
+  // ==================== DIALOGUE & TYPEWRITER ====================
+  function setContinueVisible(show) {
+    dialogueContinueRow.classList.remove("hidden");
+    dialogueContinueRow.classList.toggle("invisible", !show);
+  }
+
+  function isContinueVisible() {
+    return !dialogueContinueRow.classList.contains("hidden") && !dialogueContinueRow.classList.contains("invisible");
+  }
+
+  function stopTypewriter() {
+    if (typewriterTimer) {
+      clearInterval(typewriterTimer);
+      typewriterTimer = null;
+    }
+    isTyping = false;
+  }
+
+  function typeText(str, onDone) {
+    stopTypewriter();
+    const formatted = fmtText(str);
+    fullDialogueStr = formatted;
+    dialogueText.textContent = "";
+    isTyping = true;
+    activeDialogueCb = onDone || null;
+    let idx = 0;
+
+    typewriterTimer = setInterval(() => {
+      idx += 3;
+      if (idx >= formatted.length) {
+        dialogueText.textContent = formatted;
+        stopTypewriter();
+        if (activeDialogueCb) {
+          const cb = activeDialogueCb;
+          activeDialogueCb = null;
+          cb();
+        }
+      } else {
+        dialogueText.textContent = formatted.slice(0, idx);
+        if (idx % 9 === 0) SFX.blip();
+      }
+    }, 16);
+  }
+
+  function finishTypewriterInstant() {
+    if (!isTyping) return false;
+    stopTypewriter();
+    dialogueText.textContent = fullDialogueStr;
+    if (activeDialogueCb) {
+      const cb = activeDialogueCb;
+      activeDialogueCb = null;
+      cb();
+    }
+    return true;
+  }
+
+  function openSimpleDialogue({ speaker, role, zone, portrait, lines, onComplete }) {
+    activeModal = "dialogue";
+    dialogueModal.classList.remove("hidden");
+    dialogueSpeaker.textContent = fmtText(speaker);
+    dialogueRole.textContent = fmtText(role || "");
+    dialogueTag.textContent = fmtText(zone || "UEH Valley");
+    S.drawPortrait(dialoguePortrait, portrait || "player", state.profile);
+    dialogueFeedback.classList.add("hidden");
+    dialogueChoices.innerHTML = "";
+    setContinueVisible(false);
+
+    let lineIndex = 0;
+
+    function showLine() {
+      setContinueVisible(false);
+      typeText(lines[lineIndex], () => {
+        btnDialogueNext.textContent = lineIndex < lines.length - 1 ? "Tiếp tục ▶" : "Khám phá ngay! 🚀";
+        setContinueVisible(true);
+      });
+    }
+
+    btnDialogueNext.onclick = (e) => {
+      if (e) e.stopPropagation();
+      SFX.click();
+      if (finishTypewriterInstant()) return;
+      lineIndex++;
+      if (lineIndex < lines.length) {
+        showLine();
+      } else {
+        closeDialogue();
+        if (onComplete) onComplete();
+      }
+    };
+
+    showLine();
+  }
+
+  dialogueText.addEventListener("click", () => {
+    if (activeModal === "dialogue" && isTyping) finishTypewriterInstant();
+  });
+
+  function openNpcDialogue(npc) {
+    SFX.click();
+    const zone = DATA.zones.find((z) => z.id === npc.zoneId);
+    const zoneLabel = zone ? zone.name : "UEH Valley";
+
+    if (state.completedNpcs[npc.id]) {
+      activeModal = "dialogue";
+      dialogueModal.classList.remove("hidden");
+      dialogueSpeaker.textContent = npc.name;
+      dialogueRole.textContent = npc.role;
+      dialogueTag.textContent = `${zoneLabel} · Đã xong ✓`;
+      S.drawPortrait(dialoguePortrait, npc.style);
+      dialogueFeedback.classList.add("hidden");
+      dialogueChoices.innerHTML = "";
+      setContinueVisible(false);
+
+      typeText(npc.afterTalk, () => {
+        dialogueChoices.innerHTML = "";
+        const replayBtn = document.createElement("button");
+        replayBtn.className = "choice-btn";
+        replayBtn.innerHTML = `<span class="choice-letter">↻</span><span>Chơi lại tình huống với ${npc.name}</span>`;
+        replayBtn.onclick = () => {
+          SFX.click();
+          startNpcScenario(npc, zoneLabel, true);
+        };
+        dialogueChoices.appendChild(replayBtn);
+
+        btnDialogueNext.textContent = "Tạm biệt 👋";
+        btnDialogueNext.onclick = () => {
+          SFX.click();
+          closeDialogue();
+        };
+        setContinueVisible(true);
+      });
+      return;
+    }
+
+    startNpcScenario(npc, zoneLabel, false);
+  }
+
+  function startNpcScenario(npc, zoneLabel, isReplay) {
+    activeModal = "dialogue";
+    dialogueModal.classList.remove("hidden");
+    dialogueSpeaker.textContent = npc.name;
+    dialogueRole.textContent = npc.role;
+    dialogueTag.textContent = zoneLabel;
+    S.drawPortrait(dialoguePortrait, npc.style);
+    dialogueFeedback.classList.add("hidden");
+    dialogueChoices.innerHTML = "";
+    setContinueVisible(false);
+
+    typeText(npc.greeting, () => {
+      btnDialogueNext.textContent = "Trả lời tình huống ▶";
+      btnDialogueNext.onclick = () => {
+        SFX.click();
+        if (finishTypewriterInstant()) return;
+        showScenarioQuestion(npc, zoneLabel, isReplay);
+      };
+      setContinueVisible(true);
+    });
+  }
+
+  function showScenarioQuestion(npc, zoneLabel, isReplay) {
+    setContinueVisible(false);
+    dialogueFeedback.classList.add("hidden");
+    dialogueChoices.innerHTML = "";
+
+    typeText("❓ " + npc.question, () => {
+      const letters = ["A", "B", "C"];
+      npc.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.innerHTML = `<span class="choice-letter">${letters[idx]}</span><span>${fmtText(choice.label)}</span>`;
+        btn.onclick = () => resolveChoice(npc, choice, isReplay);
+        dialogueChoices.appendChild(btn);
+      });
+    });
+  }
+
+  function resolveChoice(npc, choice, isReplay) {
+    dialogueChoices.innerHTML = "";
+    setContinueVisible(false);
+
+    const isGood = choice.outcome === "good";
+    if (isGood) SFX.good();
+    else SFX.warn();
+
+    let deltaText = [];
+    if (!isReplay) {
+      if (choice.money) {
+        state.money = Math.max(0, state.money + choice.money);
+        const sign = choice.money > 0 ? "+" : "";
+        deltaText.push(`💰 ${sign}${choice.money}k`);
+        addFloatingText(player.x, player.y - 34, `${sign}${choice.money}k`, choice.money > 0 ? "#4ade80" : "#ff6b6b");
+      }
+      if (choice.mood) {
+        state.mood = Math.max(10, Math.min(100, state.mood + choice.mood));
+        const sign = choice.mood > 0 ? "+" : "";
+        deltaText.push(`⚡ ${sign}${choice.mood}`);
+        addFloatingText(player.x, player.y - 52, `${sign}${choice.mood} ⚡`, choice.mood > 0 ? "#fde047" : "#fb923c");
+      }
+      if (choice.xp) {
+        state.xp += choice.xp;
+        deltaText.push(`🧭 +${choice.xp} XP`);
+        addFloatingText(player.x, player.y - 70, `+${choice.xp} XP`, "#5eead4");
+      }
+
+      const zone = DATA.zones.find((z) => z.id === npc.zoneId);
+      const chestBefore = zone && zone.chestId
+        ? isChestUnlocked(DATA.chests.find((c) => c.id === zone.chestId))
+        : true;
+
+      state.completedNpcs[npc.id] = true;
+      updateHUD();
+      saveGame();
+
+      if (zone && zone.chestId) {
+        const chest = DATA.chests.find((c) => c.id === zone.chestId);
+        const chestAfter = isChestUnlocked(chest);
+        if (!chestBefore && chestAfter) {
+          setTimeout(() => {
+            SFX.unlock();
+            showToast(`✨ Rương "${chest.shortTitle}" đã mở khóa! Đi mở rương nhận link UEH nhé!`);
+            compassTarget = { x: chest.x * T + T / 2, y: chest.y * T + T / 2, label: chest.shortTitle };
+          }, 350);
+        }
+      }
+    }
+
+    typeText(choice.reply, () => {
+      dialogueFeedback.className = "dialogue-feedback " + (isGood ? "good" : "warn");
+      const deltaStr = deltaText.length ? `<div style="margin-bottom:3px;font-weight:800;">${deltaText.join("  ·  ")}</div>` : "";
+      dialogueFeedback.innerHTML = `${deltaStr}💡 <b>Ghi nhớ UEH:</b> ${fmtText(choice.lesson)}`;
+      dialogueFeedback.classList.remove("hidden");
+
+      btnDialogueNext.textContent = "Đi tiếp ✓";
+      btnDialogueNext.onclick = () => {
+        SFX.click();
+        closeDialogue();
+      };
+      setContinueVisible(true);
+    });
+  }
+
+  function interactPet(pet) {
+    if (pet.species === "dog") SFX.bark();
+    else SFX.meow();
+
+    // Pause pet happily facing player
+    pet.state = "idle";
+    pet.timer = 3.0;
+    pet.facing = player.x >= pet.x ? 1 : -1;
+
+    addFloatingText(pet.x, pet.y - 24, "❤️", "#ff6b8b");
+
+    const firstPet = !state.pettedPets[pet.id];
+    if (firstPet) {
+      state.pettedPets[pet.id] = true;
+      state.mood = Math.min(100, state.mood + 5);
+      state.xp += 5;
+      addFloatingText(player.x, player.y - 36, "+5 ⚡ Tinh thần", "#fde047");
+      updateHUD();
+      saveGame();
+    }
+
+    openSimpleDialogue({
+      speaker: pet.name,
+      role: pet.species === "dog" ? "Cún con UEH Valley 🐕" : "Mèo cưng UEH Valley 🐈",
+      zone: firstPet ? "Vuốt ve lần đầu (+5 ⚡)" : "Người bạn bốn chân 🧡",
+      portrait: `pet:${pet.species}:${pet.breed}`,
+      lines: [pet.line]
+    });
+  }
+
+  function closeDialogue() {
+    stopTypewriter();
+    dialogueModal.classList.add("hidden");
+    activeModal = null;
+  }
+
+  // ==================== CHEST INTERACTION ====================
+  function interactChest(chest) {
+    const chestState = getChestState(chest);
+    const zone = DATA.zones.find((z) => z.id === chest.zoneId);
+
+    if (chestState === "locked") {
+      SFX.warn();
+      const missingNames = zone.requiredNpcs
+        .filter((id) => !state.completedNpcs[id])
+        .map((id) => DATA.npcs.find((n) => n.id === id)?.name)
+        .filter(Boolean);
+
+      openSimpleDialogue({
+        speaker: "Rương Đang Khóa 🔒",
+        role: zone.name,
+        zone: "Chưa đủ chìa khóa",
+        portrait: "player",
+        lines: [`Hãy trò chuyện với ${missingNames.join(" & ")} ở khu vực này trước để mở khóa Rương nhé {name}!`]
+      });
+      return;
+    }
+
+    const isFirstOpen = !state.openedChests[chest.id];
+    if (isFirstOpen) {
+      SFX.chestOpen();
+      state.openedChests[chest.id] = true;
+      state.xp += 20;
+      state.mood = Math.min(100, state.mood + 10);
+      addFloatingText(chest.x * T + T / 2, chest.y * T - 10, "🧰 +20 XP · MỞ RƯƠNG!", "#ffd166");
+      if (compassTarget && Math.hypot(compassTarget.x - chest.x * T, compassTarget.y - chest.y * T) < 64) {
+        compassTarget = null;
+      }
+      updateHUD();
+      saveGame();
+      if (getOpenedChestCount() === DATA.chests.length && !state.endingShown) {
+        pendingEndingCheck = true;
+      }
+    } else {
+      SFX.click();
+    }
+
+    openChestModal(chest, isFirstOpen);
+  }
+
+  function openChestModal(chest, isFirstOpen) {
+    activeModal = "chest";
+    document.getElementById("chest-badge-label").textContent = isFirstOpen
+      ? "✨ MỞ KHÓA RƯƠNG KINH NGHIỆM MỚI!"
+      : "🧰 XEM LẠI RƯƠNG KINH NGHIỆM";
+    document.getElementById("chest-title").textContent = chest.title;
+    document.getElementById("chest-summary").textContent = chest.summary;
+
+    document.getElementById("chest-tips-list").innerHTML = chest.tips.map((t) => `<li>${t}</li>`).join("");
+    document.getElementById("chest-links-list").innerHTML = chest.links
+      .map(
+        (lnk) => `
+      <a class="ueh-link-card" href="${lnk.url}" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="ueh-link-title">${lnk.title}</div>
+          <div class="ueh-link-desc">${lnk.desc}</div>
+          <div class="ueh-link-url">🌐 ${lnk.url}</div>
+        </div>
+        <span class="ueh-link-go">Mở ↗</span>
+      </a>`
+      )
+      .join("");
+
+    chestModal.classList.remove("hidden");
+  }
+
+  function closeChestModal() {
+    SFX.click();
+    chestModal.classList.add("hidden");
+    activeModal = null;
+    if (pendingEndingCheck) {
+      pendingEndingCheck = false;
+      state.endingShown = true;
+      saveGame();
+      setTimeout(openEndingModal, 320);
+    }
+  }
+
+  // ==================== HANDBOOK, QUEST & ENDING MODALS ====================
+  function openHandbookModal() {
+    SFX.click();
+    activeModal = "handbook";
+    const body = document.getElementById("handbook-body");
+    body.innerHTML = DATA.chests
+      .map((chest) => {
+        const st = getChestState(chest);
+        if (st === "opened") {
+          const linksHtml = chest.links
+            .map(
+              (l) => `
+            <a class="ueh-link-card" href="${l.url}" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="ueh-link-title">${l.title}</div>
+                <div class="ueh-link-url">🌐 ${l.url}</div>
+              </div>
+              <span class="ueh-link-go">Mở ↗</span>
+            </a>`
+            )
+            .join("");
+          return `
+            <div class="handbook-entry">
+              <div class="handbook-entry-head">
+                <span class="handbook-entry-title">🧰 ${chest.title}</span>
+                <span class="status-pill open">Đã mở ✓</span>
+              </div>
+              <ul style="padding-left:18px;font-size:12.5px;line-height:1.5;margin-bottom:8px;">
+                ${chest.tips.map((t) => `<li>${t}</li>`).join("")}
+              </ul>
+              <div class="links-grid">${linksHtml}</div>
+            </div>`;
+        }
+        return `
+          <div class="handbook-entry locked">
+            <div class="handbook-entry-head">
+              <span class="handbook-entry-title">🔒 ${chest.title}</span>
+              <span class="status-pill ${st === "unlocked" ? "ready" : "lock"}">
+                ${st === "unlocked" ? "Sẵn sàng mở trên map!" : "Chưa mở khóa"}
+              </span>
+            </div>
+            <p style="font-size:12.5px;color:#5c4534;">
+              ${st === "unlocked"
+                ? "Đến chiếc rương đang phát sáng vàng trên bản đồ để mở lấy link UEH!"
+                : "Hoàn thành câu hỏi với NPC ở khu vực này để mở rương."}
+            </p>
+          </div>`;
+      })
+      .join("");
+
+    handbookModal.classList.remove("hidden");
+  }
+
+  function openQuestModal() {
+    SFX.click();
+    activeModal = "quest";
+    const body = document.getElementById("quest-body");
+    body.innerHTML = "";
+
+    DATA.zones
+      .filter((z) => z.chestId)
+      .forEach((zone) => {
+        const chest = DATA.chests.find((c) => c.id === zone.chestId);
+        const st = getChestState(chest);
+        const card = document.createElement("div");
+        card.className = "quest-zone-card";
+
+        const npcsHtml = zone.requiredNpcs
+          .map((id) => {
+            const n = DATA.npcs.find((x) => x.id === id);
+            const done = !!state.completedNpcs[id];
+            return `
+              <div class="quest-npc-row">
+                <span>${done ? "✅" : "❗"} <b>${n.name}</b> — ${n.role}</span>
+                <span style="font-size:11.5px;font-weight:700;color:${done ? "#166534" : "#c9521c"}">
+                  ${done ? "Xong" : "Chưa gặp"}
+                </span>
+              </div>`;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="handbook-entry-head">
+            <div>
+              <div class="handbook-entry-title">${zone.name}</div>
+              <div style="font-size:11.5px;color:#5c4534;">${zone.subtitle}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="status-pill ${st === "opened" ? "open" : st === "unlocked" ? "ready" : "lock"}">
+                ${st === "opened" ? "Đã mở Rương ✓" : st === "unlocked" ? "Mở Rương ngay!" : "Chưa xong"}
+              </span>
+              <button class="wood-btn guide-btn" style="padding:4px 9px;font-size:12px;">🧭 Chỉ đường</button>
+            </div>
+          </div>
+          ${npcsHtml}
+        `;
+
+        card.querySelector(".guide-btn").onclick = () => {
+          SFX.click();
+          const nextNpcId = zone.requiredNpcs.find((id) => !state.completedNpcs[id]);
+          if (nextNpcId) {
+            const n = DATA.npcs.find((x) => x.id === nextNpcId);
+            compassTarget = { x: n.x * T + T / 2, y: n.y * T + T / 2, label: n.name };
+            showToast(`🧭 Đang chỉ hướng tới ${n.name}!`);
+          } else {
+            compassTarget = { x: chest.x * T + T / 2, y: chest.y * T + T / 2, label: chest.shortTitle };
+            showToast(`🧭 Đang chỉ hướng tới ${chest.shortTitle}!`);
+          }
+          questModal.classList.add("hidden");
+          activeModal = null;
+        };
+
+        body.appendChild(card);
+      });
+
+    questModal.classList.remove("hidden");
+  }
+
+  function openEndingModal() {
+    SFX.chestOpen();
+    activeModal = "ending";
+
+    const pname = state.profile.name;
+    let rank = "🏅 Tân Binh Tự Tin UEH";
+    let desc = `${pname} đã mở trọn 5 Rương Kinh Nghiệm và nắm chắc bí kíp chuyển campus UEH Mekong → TP.HCM!`;
+    if (state.xp >= 280 && state.money >= 2800 && state.mood >= 80) {
+      rank = "👑 Thổ Địa UEH Huyền Thoại";
+      desc = `Quá đỉnh ${pname}! Bạn né trọn mọi bẫy lừa đảo, giữ ví cực chắc và làm chủ toàn bộ cổng chính thống UEH!`;
+    } else if (state.money >= 2500) {
+      rank = "💼 Chiến Thần Giữ Ví & Thạo Phố";
+      desc = `${pname} cực kỳ tỉnh táo trước cò trọ & việc nhẹ lương cao — sẵn sàng tỏa sáng tại UEH TP.HCM!`;
+    }
+
+    document.getElementById("ending-cert-title").textContent = `Chứng Nhận Tân Binh: ${pname}`;
+    document.getElementById("ending-rank-badge").textContent = rank;
+    document.getElementById("ending-desc").textContent = desc;
+    document.getElementById("end-money").textContent = formatMoney(state.money);
+    document.getElementById("end-mood").textContent = `${state.mood}/100`;
+    document.getElementById("end-xp").textContent = `${state.xp} XP`;
+
+    // Quick summary pills of official UEH portals
+    const quickLinks = [
+      { label: "💼 vieclam.ueh.edu.vn", url: "https://vieclam.ueh.edu.vn/" },
+      { label: "🏠 kytucxa.ueh.edu.vn", url: "https://kytucxa.ueh.edu.vn/" },
+      { label: "🎓 student.ueh.edu.vn", url: "https://student.ueh.edu.vn/" },
+      { label: "📚 smartlib.ueh.edu.vn", url: "https://smartlib.ueh.edu.vn/" },
+      { label: "🌟 youth.ueh.edu.vn", url: "https://youth.ueh.edu.vn/" },
+      { label: "💚 hotro.ueh.edu.vn/yc", url: "https://hotro.ueh.edu.vn/yc" }
+    ];
+    document.getElementById("ending-quick-links").innerHTML = quickLinks
+      .map((l) => `<a class="quick-link-pill" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`)
+      .join("");
+
+    endingModal.classList.remove("hidden");
+  }
+
+  // ==================== INTERACTABLE DETECTION ====================
+  function findNearestInteractable() {
+    const range = 58;
+    let best = null;
+    let bestDist = range;
+
+    for (const chest of DATA.chests) {
+      const cx = chest.x * T + T / 2;
+      const cy = chest.y * T + T / 2;
+      const d = Math.hypot(player.x - cx, player.y - cy);
+      if (d < bestDist) {
+        bestDist = d;
+        const st = getChestState(chest);
+        best = {
+          type: "chest",
+          obj: chest,
+          label: st === "unlocked" ? `Mở ${chest.shortTitle} ✨` : st === "opened" ? `Xem ${chest.shortTitle}` : "Rương Kinh Nghiệm (Đang khóa)"
+        };
+      }
+    }
+
+    for (const npc of DATA.npcs) {
+      const nx = npc.x * T + T / 2;
+      const ny = npc.y * T + T / 2;
+      const d = Math.hypot(player.x - nx, player.y - ny);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { type: "npc", obj: npc, label: `Nói chuyện: ${npc.name}` };
+      }
+    }
+
+    for (const pet of W.pets) {
+      const d = Math.hypot(player.x - pet.x, player.y - pet.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { type: "pet", obj: pet, label: `Vuốt ve ${pet.name} 🐾` };
+      }
+    }
+
+    for (const sign of DATA.signs) {
+      const sx = sign.x * T + T / 2;
+      const sy = sign.y * T + T / 2;
+      const d = Math.hypot(player.x - sx, player.y - sy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = { type: "sign", obj: sign, label: `Đọc: ${sign.title}` };
+      }
+    }
+
+    return best;
+  }
+
+  function triggerInteraction(target) {
+    if (!target || activeModal) return;
+    clickTarget = null;
+    if (target.type === "npc") openNpcDialogue(target.obj);
+    else if (target.type === "chest") interactChest(target.obj);
+    else if (target.type === "pet") interactPet(target.obj);
+    else if (target.type === "sign") {
+      SFX.click();
+      openSimpleDialogue({
+        speaker: target.obj.title,
+        role: "Biển chỉ dẫn UEH Valley",
+        zone: "Bản đồ",
+        portrait: "player",
+        lines: target.obj.text.split("\n")
+      });
+    }
+  }
+
+  // ==================== INPUT LISTENERS ====================
+  window.addEventListener("keydown", (e) => {
+    // Do not hijack typing in the character name input!
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+
+    if (activeModal === "dialogue") {
+      if (k === " " || k === "enter" || k === "e") {
+        e.preventDefault();
+        if (finishTypewriterInstant()) return;
+        if (isContinueVisible()) btnDialogueNext.click();
+      }
+      return;
+    }
+
+    if (k === "escape" && activeModal && activeModal !== "title") {
+      if (activeModal === "chest") closeChestModal();
+      else {
+        handbookModal.classList.add("hidden");
+        questModal.classList.add("hidden");
+        helpModal.classList.add("hidden");
+        endingModal.classList.add("hidden");
+        activeModal = null;
+      }
+      return;
+    }
+
+    if (activeModal) return;
+
+    if (k === "e" || k === " " || k === "enter") {
+      e.preventDefault();
+      if (nearestInteractable) triggerInteraction(nearestInteractable);
+    } else if (k === "b") {
+      openHandbookModal();
+    } else if (k === "q") {
+      openQuestModal();
+    }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    keys[e.key.toLowerCase()] = false;
+  });
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (activeModal) return;
+    SFX.startBGM();
+    const rect = canvas.getBoundingClientRect();
+    const wx = camera.x + (e.clientX - rect.left) / camera.zoom;
+    const wy = camera.y + (e.clientY - rect.top) / camera.zoom;
+
+    // Click NPC
+    for (const npc of DATA.npcs) {
+      const nx = npc.x * T + T / 2;
+      const ny = npc.y * T + T / 2;
+      if (Math.hypot(wx - nx, wy - ny) < 28) {
+        if (Math.hypot(player.x - nx, player.y - ny) < 64) triggerInteraction({ type: "npc", obj: npc });
+        else clickTarget = { x: nx, y: ny + 20, onArrive: () => triggerInteraction({ type: "npc", obj: npc }) };
+        return;
+      }
+    }
+    // Click Chest
+    for (const chest of DATA.chests) {
+      const cx = chest.x * T + T / 2;
+      const cy = chest.y * T + T / 2;
+      if (Math.hypot(wx - cx, wy - cy) < 28) {
+        if (Math.hypot(player.x - cx, player.y - cy) < 64) triggerInteraction({ type: "chest", obj: chest });
+        else clickTarget = { x: cx, y: cy + 20, onArrive: () => triggerInteraction({ type: "chest", obj: chest }) };
+        return;
+      }
+    }
+    // Click Pet
+    for (const pet of W.pets) {
+      if (Math.hypot(wx - pet.x, wy - pet.y) < 24) {
+        if (Math.hypot(player.x - pet.x, player.y - pet.y) < 72) triggerInteraction({ type: "pet", obj: pet });
+        else clickTarget = { x: pet.x, y: pet.y + 18, onArrive: () => triggerInteraction({ type: "pet", obj: pet }) };
+        return;
+      }
+    }
+    // Click Sign
+    for (const sign of DATA.signs) {
+      const sx2 = sign.x * T + T / 2;
+      const sy2 = sign.y * T + T / 2;
+      if (Math.hypot(wx - sx2, wy - sy2) < 24) {
+        if (Math.hypot(player.x - sx2, player.y - sy2) < 64) triggerInteraction({ type: "sign", obj: sign });
+        else clickTarget = { x: sx2, y: sy2 + 18, onArrive: () => triggerInteraction({ type: "sign", obj: sign }) };
+        return;
+      }
+    }
+
+    clickTarget = { x: wx, y: wy, pulse: 0 };
+  });
+
+  // Mobile D-Pad
+  document.querySelectorAll(".dpad-btn").forEach((btn) => {
+    const mapKey = { up: "arrowup", down: "arrowdown", left: "arrowleft", right: "arrowright" }[btn.dataset.dir];
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      keys[mapKey] = true;
+      clickTarget = null;
+    });
+    const upFn = () => (keys[mapKey] = false);
+    btn.addEventListener("pointerup", upFn);
+    btn.addEventListener("pointerleave", upFn);
+    btn.addEventListener("pointercancel", upFn);
+  });
+
+  document.getElementById("mobile-interact").addEventListener("click", () => {
+    if (nearestInteractable) triggerInteraction(nearestInteractable);
+  });
+  interactPrompt.addEventListener("click", () => {
+    if (nearestInteractable) triggerInteraction(nearestInteractable);
+  });
+
+  // ==================== START / CONTINUE / MODALS ====================
+  function enterWorld(useSaved) {
+    SFX.startBGM();
+    SFX.click();
+    if (useSaved) {
+      const loaded = loadSavedGame();
+      if (loaded) {
+        state = Object.assign(createDefaultState(loaded.profile), loaded);
+        player.x = state.playerX || DATA.world.spawn.x * T;
+        player.y = state.playerY || DATA.world.spawn.y * T;
+      }
+    } else {
+      updateCreatorPreview();
+      state = createDefaultState(draftProfile);
+      player.x = DATA.world.spawn.x * T;
+      player.y = DATA.world.spawn.y * T;
+    }
+
+    applyProfileToUI();
+    state.started = true;
+    titleScreen.classList.add("hidden");
+    hudLeft.classList.remove("hidden");
+    hudRight.classList.remove("hidden");
+    controlsBar.classList.remove("hidden");
+    if (isTouch) mobileControls.classList.remove("hidden");
+    activeModal = null;
+    updateHUD();
+
+    const viewW = canvas.width / camera.zoom;
+    const viewH = canvas.height / camera.zoom;
+    camera.x = Math.max(0, Math.min(W.COLS * T - viewW, player.x - viewW / 2));
+    camera.y = Math.max(0, Math.min(W.ROWS * T - viewH, player.y - viewH / 2));
+
+    if (!state.introSeen) {
+      state.introSeen = true;
+      saveGame();
+      openSimpleDialogue({
+        ...DATA.introDialogue,
+        onComplete: () => {
+          showToast(`🚌 Gợi ý: Nói chuyện với Chú Tư & Bác Sáu (dấu ! vàng) hoặc vuốt ve Cậu Vàng gần đây!`);
+          const chuTu = DATA.npcs[0];
+          compassTarget = { x: chuTu.x * T + T / 2, y: chuTu.y * T + T / 2, label: chuTu.name };
+        }
+      });
+    }
+  }
+
+  document.getElementById("btn-start-game").addEventListener("click", () => enterWorld(false));
+
+  const savedCheck = loadSavedGame();
+  const btnContinue = document.getElementById("btn-continue-game");
+  if (savedCheck) {
+    btnContinue.textContent = `▶️ Tiếp Tục (${savedCheck.profile.name})`;
+    btnContinue.classList.remove("hidden");
+    btnContinue.addEventListener("click", () => enterWorld(true));
+  }
+
+  document.getElementById("btn-handbook").addEventListener("click", openHandbookModal);
+  document.getElementById("btn-close-handbook").addEventListener("click", () => {
+    SFX.click();
+    handbookModal.classList.add("hidden");
+    activeModal = null;
+  });
+
+  document.getElementById("btn-quest").addEventListener("click", openQuestModal);
+  const closeQuest = () => {
+    SFX.click();
+    questModal.classList.add("hidden");
+    activeModal = null;
+  };
+  document.getElementById("btn-close-quest").addEventListener("click", closeQuest);
+  document.getElementById("btn-close-quest-2").addEventListener("click", closeQuest);
+
+  document.getElementById("btn-reset-save").addEventListener("click", () => {
+    if (confirm("Quay lại màn hình Tạo Nhân Vật và bắt đầu lại hành trình mới?")) {
+      localStorage.removeItem(SAVE_KEY);
+      questModal.classList.add("hidden");
+      hudLeft.classList.add("hidden");
+      hudRight.classList.add("hidden");
+      controlsBar.classList.add("hidden");
+      mobileControls.classList.add("hidden");
+      btnContinue.classList.add("hidden");
+      compassTarget = null;
+      titleScreen.classList.remove("hidden");
+      activeModal = "title";
+    }
+  });
+
+  document.getElementById("btn-close-chest").addEventListener("click", closeChestModal);
+
+  document.getElementById("btn-sound").addEventListener("click", (e) => {
+    const isMuted = SFX.toggleMute();
+    e.currentTarget.textContent = isMuted ? "🔇" : "🔊";
+  });
+
+  document.getElementById("btn-help").addEventListener("click", () => {
+    SFX.click();
+    activeModal = "help";
+    helpModal.classList.remove("hidden");
+  });
+  const closeHelp = () => {
+    SFX.click();
+    helpModal.classList.add("hidden");
+    activeModal = null;
+  };
+  document.getElementById("btn-close-help").addEventListener("click", closeHelp);
+  document.getElementById("btn-close-help-2").addEventListener("click", closeHelp);
+
+  document.getElementById("btn-ending-handbook").addEventListener("click", () => {
+    endingModal.classList.add("hidden");
+    openHandbookModal();
+  });
+  document.getElementById("btn-ending-explore").addEventListener("click", () => {
+    SFX.click();
+    endingModal.classList.add("hidden");
+    activeModal = null;
+  });
+
+  // ==================== UPDATE LOOP ====================
+  function update(dt) {
+    worldTime += dt;
+    W.update(dt, player);
+
+    // Animate character preview on title screen
+    if (activeModal === "title") {
+      S.drawPortrait(creatorPreview, "player", draftProfile, worldTime * 6);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const f = floatingTexts[i];
+      f.y -= 26 * dt;
+      f.life -= dt;
+      if (f.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (activeModal) {
+      player.isMoving = false;
+      controlsBar.classList.add("hidden");
+      interactPrompt.classList.add("hidden");
+      return;
+    }
+
+    if (state.started) controlsBar.classList.remove("hidden");
+
+    let dx = 0;
+    let dy = 0;
+    if (keys["w"] || keys["arrowup"]) dy -= 1;
+    if (keys["s"] || keys["arrowdown"]) dy += 1;
+    if (keys["a"] || keys["arrowleft"]) dx -= 1;
+    if (keys["d"] || keys["arrowright"]) dx += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      clickTarget = null;
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+    } else if (clickTarget) {
+      const tx = clickTarget.x - player.x;
+      const ty = clickTarget.y - player.y;
+      const dist = Math.hypot(tx, ty);
+      clickTarget.pulse = (clickTarget.pulse || 0) + dt * 5;
+      if (dist < 10) {
+        const cb = clickTarget.onArrive;
+        clickTarget = null;
+        if (cb) cb();
+      } else {
+        dx = tx / dist;
+        dy = ty / dist;
+      }
+    }
+
+    if (dx !== 0 || dy !== 0) {
+      player.isMoving = true;
+      player.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+
+      const moveX = dx * player.speed * dt;
+      const moveY = dy * player.speed * dt;
+      let moved = false;
+
+      if (W.canStand(player.x + moveX, player.y)) { player.x += moveX; moved = true; }
+      if (W.canStand(player.x, player.y + moveY)) { player.y += moveY; moved = true; }
+      if (!moved && clickTarget) clickTarget = null;
+
+      player.walkPhase += dt * 11;
+      player.stepTimer -= dt;
+      if (player.stepTimer <= 0 && moved) {
+        SFX.step();
+        player.stepTimer = 0.27;
+      }
+
+      if (compassTarget && Math.hypot(player.x - compassTarget.x, player.y - compassTarget.y) < 55) {
+        compassTarget = null;
+      }
+    } else {
+      player.isMoving = false;
+    }
+
+    const zone = W.getZoneAt(player.x / T, player.y / T);
+    if (zone && zone.id !== currentZoneId) {
+      currentZoneId = zone.id;
+      zoneNameEl.textContent = zone.name;
+      showToast(`📍 Khu vực: ${zone.name}`);
+      saveGame();
+    } else if (zone) {
+      zoneNameEl.textContent = zone.name;
+    }
+
+    const viewW = canvas.width / camera.zoom;
+    const viewH = canvas.height / camera.zoom;
+    const targetCamX = Math.max(0, Math.min(W.COLS * T - viewW, player.x - viewW / 2));
+    const targetCamY = Math.max(0, Math.min(W.ROWS * T - viewH, player.y - viewH / 2));
+    camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+    camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+
+    nearestInteractable = findNearestInteractable();
+    if (nearestInteractable) {
+      interactText.textContent = nearestInteractable.label;
+      interactPrompt.classList.remove("hidden");
+    } else {
+      interactPrompt.classList.add("hidden");
+    }
+  }
+
+  // ==================== RENDER WORLD ====================
+  function render() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+    const viewW = canvas.width / camera.zoom;
+    const viewH = canvas.height / camera.zoom;
+
+    // 1. Terrain
+    W.drawTerrain(ctx, camera.x, camera.y, viewW, viewH, worldTime);
+
+    // 2. Swimming ducks on water
+    for (const d of W.ducks) {
+      if (d.x > camera.x - 30 && d.x < camera.x + viewW + 30 && d.y > camera.y - 30 && d.y < camera.y + viewH + 30) {
+        S.drawDuck(ctx, d.x, d.y, d.dir, worldTime);
+      }
+    }
+
+    // 3. Click-to-walk target ring
+    if (clickTarget) {
+      const r = 8 + Math.sin(worldTime * 8) * 3;
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(clickTarget.x, clickTarget.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 4. Static landmarks
+    S.drawBusShelter(ctx, W.busShelter.x * T, W.busShelter.y * T, W.busShelter.w * T, W.busShelter.h * T);
+    S.drawFountain(ctx, W.fountain.x * T, W.fountain.y * T, W.fountain.w * T, W.fountain.h * T, worldTime);
+    S.drawCoachBus(ctx, W.coachBus.x * T, W.coachBus.y * T, W.coachBus.w * T, W.coachBus.h * T);
+
+    // 5. Y-sorted entities
+    const drawables = [];
+
+    for (const b of W.buildings) {
+      drawables.push({ sortY: (b.y + b.h) * T, draw: () => S.drawBuilding(ctx, b, T) });
+    }
+
+    for (const tr of W.trees) {
+      const px = tr.x * T + T / 2;
+      const py = tr.y * T + T / 2;
+      if (px > camera.x - 45 && px < camera.x + viewW + 45 && py > camera.y - 45 && py < camera.y + viewH + 45) {
+        drawables.push({ sortY: py + 8, draw: () => S.drawTree(ctx, px, py, tr.variant, worldTime) });
+      }
+    }
+
+    for (const pr of W.props) {
+      const px = pr.x * T + T / 2;
+      const py = pr.y * T + T / 2;
+      if (px < camera.x - 50 || px > camera.x + viewW + 50 || py < camera.y - 50 || py > camera.y + viewH + 50) continue;
+      drawables.push({
+        sortY: py + 6,
+        draw: () => {
+          if (pr.type === "lamp") S.drawLampPost(ctx, px, py, worldTime);
+          else if (pr.type === "bench") S.drawBench(ctx, px, py);
+          else if (pr.type === "umbrella") S.drawCafeUmbrella(ctx, px, py, pr.color);
+          else if (pr.type === "cart") S.drawFoodCart(ctx, px, py, pr.title);
+          else if (pr.type === "flowerbed") S.drawFlowerBed(ctx, px, py);
+          else if (pr.type === "bin") S.drawGreenBin(ctx, px, py);
+          else if (pr.type === "bike") S.drawMotorbike(ctx, px, py, pr.color);
+        }
+      });
+    }
+
+    for (const sign of DATA.signs) {
+      const px = sign.x * T + T / 2;
+      const py = sign.y * T + T / 2;
+      drawables.push({
+        sortY: py + 6,
+        draw: () => {
+          S.drawSignpost(ctx, px, py);
+          if (Math.hypot(player.x - px, player.y - py) < 88) {
+            drawNameTag(ctx, px, py - 24, "📌 " + sign.title, "#fff3cd", "#5c3d00");
+          }
+        }
+      });
+    }
+
+    for (const chest of DATA.chests) {
+      const px = chest.x * T + T / 2;
+      const py = chest.y * T + T / 2;
+      const st = getChestState(chest);
+      drawables.push({
+        sortY: py + 6,
+        draw: () => {
+          S.drawChest(ctx, px, py, st, worldTime);
+          const tagColor = st === "unlocked" ? "#ffe066" : st === "opened" ? "#bbf7d0" : "#e5e7eb";
+          const txt = st === "unlocked" ? "✨ MỞ RƯƠNG!" : st === "opened" ? "✓ " + chest.shortTitle : "🔒 Rương Kinh Nghiệm";
+          if (st === "unlocked" || Math.hypot(player.x - px, player.y - py) < 110) {
+            drawNameTag(ctx, px, py - 26, txt, tagColor, "#2d1a0f");
+          }
+        }
+      });
+    }
+
+    // Roaming Cats & Dogs
+    for (const pet of W.pets) {
+      if (pet.x < camera.x - 40 || pet.x > camera.x + viewW + 40 || pet.y < camera.y - 40 || pet.y > camera.y + viewH + 40) continue;
+      drawables.push({
+        sortY: pet.y + 6,
+        draw: () => {
+          S.drawPet(ctx, pet, worldTime);
+          if (Math.hypot(player.x - pet.x, player.y - pet.y) < 105) {
+            drawNameTag(ctx, pet.x, pet.y - 24, (pet.species === "dog" ? "🐶 " : "🐱 ") + pet.name, "#fff3e0", "#7c2d12");
+          }
+        }
+      });
+    }
+
+    // NPCs
+    for (const npc of DATA.npcs) {
+      const px = npc.x * T + T / 2;
+      const py = npc.y * T + T / 2;
+      const done = !!state.completedNpcs[npc.id];
+      drawables.push({
+        sortY: py + 8,
+        draw: () => {
+          let dir = "down";
+          const d = Math.hypot(player.x - px, player.y - py);
+          if (d < 90) {
+            const dx = player.x - px;
+            const dy = player.y - py;
+            dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+          }
+          S.drawCharacter(ctx, px, py, npc.style, dir, 0, false, worldTime);
+
+          if (!done) {
+            const bob = Math.sin(worldTime * 5 + px) * 3;
+            ctx.fillStyle = "#ffca3a";
+            ctx.strokeStyle = "#5c2e00";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py - 38 + bob, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#5c2e00";
+            ctx.font = "900 13px 'Be Vietnam Pro', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("!", px, py - 37.5 + bob);
+          } else {
+            ctx.fillStyle = "#2f9e5b";
+            ctx.beginPath();
+            ctx.arc(px, py - 36, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "800 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("✓", px, py - 35.5);
+          }
+
+          if (d < 115) {
+            drawNameTag(ctx, px, py + 22, npc.name, "rgba(255,250,238,0.92)", "#004d56");
+          }
+        }
+      });
+    }
+
+    drawables.push({
+      sortY: W.shuttleBus.y + 44,
+      draw: () => S.drawShuttleBus(ctx, W.shuttleBus.x, W.shuttleBus.y, W.shuttleBus.dir)
+    });
+
+    drawables.push({
+      sortY: player.y + 8,
+      draw: () => {
+        S.drawCharacter(ctx, player.x, player.y, "player", player.dir, player.walkPhase, player.isMoving, worldTime, state.profile);
+        if (state.started) {
+          drawNameTag(ctx, player.x, player.y - 38, state.profile.name, "rgba(0, 95, 105, 0.88)", "#ffffff");
+        }
+      }
+    });
+
+    drawables.sort((a, b) => a.sortY - b.sortY);
+    for (const d of drawables) d.draw();
+
+    // 6. Compass arrow
+    if (compassTarget && !activeModal) {
+      const ang = Math.atan2(compassTarget.y - player.y, compassTarget.x - player.x);
+      const ax = player.x + Math.cos(ang) * 34;
+      const ay = player.y - 4 + Math.sin(ang) * 34;
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      ctx.fillStyle = "#ffd166";
+      ctx.strokeStyle = "#7c3f00";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. Floating feedback texts
+    for (const f of floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, f.life / 0.6);
+      ctx.font = "800 13px 'Be Vietnam Pro', sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#1d140e";
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    // 8. Ambient clouds & petals
+    W.drawAtmosphere(ctx, camera.x, camera.y, viewW, viewH);
+
+    ctx.restore();
+
+    renderMinimap();
+  }
+
+  function drawNameTag(ctx, x, y, text, bg, fg) {
+    ctx.save();
+    ctx.font = "700 10px 'Be Vietnam Pro', sans-serif";
+    const w = ctx.measureText(text).width + 12;
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = "rgba(78, 42, 23, 0.7)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - 9, w, 17, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function renderMinimap() {
+    if (hudRight.classList.contains("hidden")) return;
+    const mw = minimapCanvas.width;
+    const mh = minimapCanvas.height;
+    const sx = mw / W.COLS;
+    const sy = mh / W.ROWS;
+
+    mctx.fillStyle = "#5ea358";
+    mctx.fillRect(0, 0, mw, mh);
+
+    // Canal & Lotus Pond
+    mctx.fillStyle = "#3ba9c4";
+    mctx.fillRect(3 * sx, 62 * sy, (W.COLS - 6) * sx, 4 * sy);
+    mctx.fillRect(56 * sx, 7 * sy, 9 * sx, 7 * sy);
+
+    // Roads
+    mctx.fillStyle = "#4c5660";
+    mctx.fillRect(2 * sx, 42 * sy, (W.COLS - 4) * sx, 4 * sy);
+    mctx.fillRect(2 * sx, 21 * sy, (W.COLS - 4) * sx, 3 * sy);
+    mctx.fillRect(29 * sx, 3 * sy, 4 * sx, (W.ROWS - 6) * sy);
+    mctx.fillRect(65 * sx, 16 * sy, 4 * sx, (W.ROWS - 19) * sy);
+
+    // Basketball court
+    mctx.fillStyle = "#d97343";
+    mctx.fillRect(86 * sx, 26 * sy, 7 * sx, 8 * sy);
+
+    // Buildings
+    for (const b of W.buildings) {
+      mctx.fillStyle = b.roofColor;
+      mctx.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+    }
+
+    // Roaming Pets (cute orange dots)
+    for (const pet of W.pets) {
+      mctx.fillStyle = "#ff9f1c";
+      mctx.beginPath();
+      mctx.arc((pet.x / T) * sx, (pet.y / T) * sy, 1.8, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    // NPCs
+    for (const npc of DATA.npcs) {
+      mctx.fillStyle = state.completedNpcs[npc.id] ? "#86efac" : "#ff4d4f";
+      mctx.beginPath();
+      mctx.arc(npc.x * sx, npc.y * sy, 2.3, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    // Chests
+    for (const ch of DATA.chests) {
+      const st = getChestState(ch);
+      mctx.fillStyle = st === "opened" ? "#4ade80" : st === "unlocked" ? "#ffe066" : "#d97706";
+      const r = st === "unlocked" ? 3.2 + Math.sin(worldTime * 6) * 0.8 : 2.4;
+      mctx.beginPath();
+      mctx.arc(ch.x * sx, ch.y * sy, r, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    // Shuttle Bus
+    mctx.fillStyle = "#22d3ee";
+    mctx.fillRect((W.shuttleBus.x / T) * sx, (W.shuttleBus.y / T) * sy, 4.5, 2.4);
+
+    // Player
+    mctx.fillStyle = "#ffffff";
+    mctx.strokeStyle = "#005f69";
+    mctx.lineWidth = 1.5;
+    mctx.beginPath();
+    mctx.arc((player.x / T) * sx, (player.y / T) * sy, 3, 0, Math.PI * 2);
+    mctx.fill();
+    mctx.stroke();
+  }
+
+  // Initial Creator preview render
+  updateCreatorPreview();
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+  </script>
+</body>
+</html>
