@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>UEH Valley: Chuyến Xe Từ Mekong — Open World 2D</title>
   <meta name="description" content="UEH Valley: Chuyến Xe Từ Mekong — game thế giới mở 2D chơi trên trình duyệt." />
   <meta property="og:type" content="website" />
@@ -1296,6 +1296,183 @@ html, body {
     bottom: 14px;
     right: 14px;
   }
+}
+
+
+/* ==================== MOBILE LAYOUT FIX (no overlapping UI) ==================== */
+html, body { height: 100%; }
+#game-shell { height: 100vh; height: 100dvh; }
+
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  :root {
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+
+  /* ---- Top-left: compact player card ---- */
+  #hud-left {
+    top: calc(8px + var(--safe-t));
+    left: calc(8px + var(--safe-l));
+    right: auto;
+    max-width: calc(100vw - 16px - var(--safe-l) - var(--safe-r));
+    padding: 6px 8px;
+    gap: 5px;
+    border-width: 3px;
+    border-radius: 10px;
+  }
+  .player-badge { gap: 7px; }
+  #hud-avatar { width: 32px; height: 32px; border-width: 2px; }
+  .player-name { font-size: 12.5px; }
+  .player-tag { font-size: 10px; }
+  .stats-row { flex-wrap: nowrap; gap: 5px; }
+  .stat-pill {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 3px 5px;
+    gap: 4px;
+    border-width: 1.5px;
+  }
+  .stat-icon { font-size: 13px; }
+  .stat-label { font-size: 8.5px; letter-spacing: 0; }
+  .stat-value { font-size: 11px; white-space: nowrap; }
+  .stat-num { font-size: 10.5px; min-width: 18px; }
+  .mini-bar { width: 100%; min-width: 28px; height: 6px; }
+
+  /* ---- Right column: zone + chest counter + buttons, UNDER the player card ---- */
+  #hud-right {
+    top: calc(104px + var(--safe-t));
+    bottom: auto;
+    left: calc(8px + var(--safe-l));
+    right: calc(8px + var(--safe-r));
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+  #hud-right > * { pointer-events: auto; }
+  .zone-panel {
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: calc(100vw - 130px);
+    padding: 5px 9px;
+    border-width: 3px;
+  }
+  .zone-header { font-size: 11.5px; gap: 5px; line-height: 1.2; }
+  .zone-dot { flex: 0 0 8px; width: 8px; height: 8px; }
+  .chest-progress { font-size: 10.5px; margin-top: 2px; gap: 6px; }
+  .chest-progress strong { font-size: 11.5px; }
+  .minimap-panel { display: none; }
+
+  .quick-actions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+  .quick-actions .wood-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 4px;
+    border-width: 2px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 0 2px 0 var(--wood-dark);
+  }
+  .quick-actions .wood-btn.icon-only { padding: 5px 9px; font-size: 13px; }
+  .badge { font-size: 10px; padding: 0 5px; }
+
+  /* ---- Bottom: D-pad + action button, with safe areas ---- */
+  #mobile-controls {
+    bottom: calc(12px + var(--safe-b));
+    left: calc(12px + var(--safe-l));
+    right: calc(12px + var(--safe-r));
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 3px;
+    touch-action: none;
+  }
+  .dpad-btn { touch-action: none; font-size: 15px; }
+  .mobile-action-btn { padding: 13px 16px; font-size: 13px; margin-bottom: 6px; }
+
+  /* ---- Interaction prompt floats ABOVE the controls ---- */
+  #interact-prompt {
+    bottom: calc(12px + var(--safe-b) + 3 * 46px + 2 * 3px + 12px);
+    max-width: calc(100vw - 24px);
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #interact-text { overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- Toasts go below the top HUD instead of covering controls ---- */
+  #toast-container {
+    bottom: auto;
+    top: calc(170px + var(--safe-t));
+    width: calc(100vw - 24px);
+    align-items: center;
+  }
+  .toast { font-size: 12px; padding: 6px 12px; max-width: 100%; }
+
+  /* ---- Overlays ---- */
+  .overlay-backdrop { padding: 8px; align-items: flex-start; overflow-y: auto; }
+  .title-card {
+    padding: 12px 12px;
+    max-height: none;
+    margin: auto;
+  }
+  .game-title { font-size: 30px; letter-spacing: 1px; }
+  .game-subtitle { font-size: 13.5px; margin-bottom: 10px; }
+  .title-ribbon { font-size: 9.5px; padding: 3px 9px; }
+  .creator-grid { gap: 10px; padding: 10px; margin-bottom: 12px; }
+  .creator-preview-box { flex-direction: row; justify-content: center; gap: 12px; padding: 8px; }
+  #creator-preview { width: 84px; height: 84px; }
+  .preview-hint { display: none; }
+  .creator-row-inline { gap: 10px; }
+  .title-buttons { flex-direction: column; align-items: stretch; }
+  .title-buttons .primary-btn, .title-buttons .secondary-btn { width: 100%; }
+  .title-footer { font-size: 11px; }
+
+  .dialogue-backdrop { padding: 8px 8px calc(8px + var(--safe-b)); }
+  .dialogue-box { max-height: 80vh; max-height: 80dvh; padding: 12px; }
+  .dialogue-text { font-size: 14px; }
+  .choice-btn { font-size: 12.5px; padding: 8px 10px; }
+
+  .chest-card, .handbook-card, .help-card, .ending-card {
+    padding: 14px 12px;
+    max-height: 94vh;
+    max-height: 94dvh;
+    margin: auto;
+  }
+  .modal-footer-row { flex-direction: column; align-items: stretch; }
+  .modal-footer-row .primary-btn, .modal-footer-row .danger-btn { width: 100%; }
+  .ueh-link-card { flex-wrap: wrap; }
+  .ueh-link-url { word-break: break-all; }
+  .quest-npc-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .handbook-entry-head { flex-wrap: wrap; }
+}
+
+/* Phone in landscape: very little height */
+@media (max-height: 520px) and (pointer: coarse) {
+  #hud-left { max-width: 330px; }
+  #hud-right {
+    top: calc(8px + var(--safe-t));
+    left: auto;
+    right: calc(8px + var(--safe-r));
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .zone-panel { max-width: 200px; }
+  .quick-actions { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+  .dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
+  #interact-prompt { bottom: calc(12px + var(--safe-b)); left: 50%; }
+  #toast-container { top: calc(8px + var(--safe-t)); }
+  .dialogue-box { max-height: 88dvh; }
 }
 
 </style>
