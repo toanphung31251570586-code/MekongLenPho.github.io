@@ -1475,6 +1475,212 @@ html, body { height: 100%; }
   .dialogue-box { max-height: 88dvh; }
 }
 
+
+/* ==================== MOBILE MINIMAP (small, under zone panel) ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #hud-right {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: start;
+  }
+  .zone-panel { grid-column: 1; grid-row: 1; justify-self: start; }
+  .minimap-panel {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    padding: 3px;
+    border-width: 3px;
+    border-radius: 9px;
+    opacity: 0.92;
+  }
+  #minimap-canvas {
+    width: 104px;
+    height: 76px;
+    border-width: 1.5px;
+  }
+  .minimap-legend { display: none; }
+  .quick-actions { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+
+  /* toast moves above the controls so it never covers the minimap */
+  #toast-container { top: auto; bottom: calc(var(--safe-b) + 214px); }
+}
+
+/* Landscape phones: not enough height, keep minimap hidden */
+@media (max-height: 520px) and (pointer: coarse) {
+  #hud-right { display: flex; }
+  .minimap-panel { display: none; }
+  #toast-container { bottom: auto; top: calc(8px + var(--safe-t)); }
+}
+
+/* ==================== MOBILE: ULTRA-COMPACT STATUS BAR (one row) ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #hud-left {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-width: 2px;
+    outline-width: 1px;
+    border-radius: 9px;
+    left: calc(6px + var(--safe-l));
+    top: calc(6px + var(--safe-t));
+    max-width: calc(100vw - 12px - var(--safe-l) - var(--safe-r));
+    width: calc(100vw - 12px - var(--safe-l) - var(--safe-r));
+  }
+  .player-badge { flex: 0 0 auto; gap: 5px; }
+  #hud-avatar { width: 26px; height: 26px; border-radius: 6px; }
+  .player-meta { min-width: 0; }
+  .player-name {
+    font-size: 11px;
+    max-width: 58px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .player-tag { display: none; }
+  .stats-row { flex: 1 1 auto; min-width: 0; gap: 4px; }
+  .stat-pill {
+    padding: 2px 5px;
+    gap: 3px;
+    border-radius: 6px;
+    min-height: 22px;
+    align-items: center;
+  }
+  .stat-icon { font-size: 12px; line-height: 1; }
+  .stat-label { display: none; }
+  .stat-content { gap: 0; justify-content: center; }
+  .stat-value { font-size: 10.5px; line-height: 1.1; }
+  .stat-num { font-size: 10px; min-width: 15px; }
+  .mini-bar { height: 5px; min-width: 18px; }
+
+  /* pull the next HUD row up to match the smaller bar */
+  #hud-right { top: calc(50px + var(--safe-t)); left: calc(6px + var(--safe-l)); right: calc(6px + var(--safe-r)); }
+}
+@media (max-height: 520px) and (pointer: coarse) {
+  #hud-left { width: auto; max-width: 340px; }
+  #hud-right { top: calc(6px + var(--safe-t)); left: auto; }
+}
+
+/* ==================== MOBILE: STATUS BAR — EVEN SMALLER (keeps all items) ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #hud-left {
+    padding: 3px 5px;
+    gap: 5px;
+    border-width: 2px;
+    border-radius: 8px;
+    top: calc(5px + var(--safe-t));
+    left: calc(5px + var(--safe-l));
+    width: calc(100vw - 10px - var(--safe-l) - var(--safe-r));
+    max-width: calc(100vw - 10px - var(--safe-l) - var(--safe-r));
+    box-shadow: inset 0 0 0 1px #fff8e8, 0 3px 8px rgba(20,12,6,0.4);
+  }
+  .player-badge { gap: 4px; }
+  #hud-avatar { width: 22px; height: 22px; border-width: 1.5px; border-radius: 5px; }
+  .player-name { font-size: 9.5px; max-width: 50px; }
+  .stats-row { gap: 3px; }
+  .stat-pill {
+    padding: 1px 4px;
+    gap: 2px;
+    min-height: 18px;
+    border-width: 1px;
+    border-radius: 5px;
+  }
+  .stat-icon { font-size: 10px; }
+  .stat-value { font-size: 9.5px; }
+  .stat-num { font-size: 9px; min-width: 13px; }
+  .mini-bar { height: 4px; min-width: 14px; }
+  #hud-right { top: calc(40px + var(--safe-t)); left: calc(5px + var(--safe-l)); right: calc(5px + var(--safe-r)); }
+}
+@media (max-height: 520px) and (pointer: coarse) {
+  #hud-left { width: auto; max-width: 300px; }
+  #hud-right { top: calc(5px + var(--safe-t)); left: auto; }
+}
+
+/* ==================== MOBILE: STATUS BAR — RESTORE ORIGINAL TEXT, KEEP COMPACT ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #hud-left {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 4px 6px;
+    width: auto;
+    max-width: calc(100vw - 10px - var(--safe-l) - var(--safe-r));
+  }
+  .player-badge { gap: 6px; }
+  #hud-avatar { width: 26px; height: 26px; }
+  .player-name { font-size: 11px; max-width: none; line-height: 1.15; }
+  .player-tag { display: block; font-size: 8.5px; line-height: 1.1; white-space: nowrap; }
+  .stats-row { gap: 4px; flex-wrap: nowrap; }
+  .stat-pill { flex: 1 1 0; min-width: 0; padding: 1px 5px; gap: 4px; min-height: 0; }
+  .stat-icon { font-size: 11px; }
+  .stat-label { display: block; font-size: 7.5px; letter-spacing: 0; white-space: nowrap; line-height: 1.1; }
+  .stat-content { gap: 1px; }
+  .stat-value { font-size: 10px; line-height: 1.1; white-space: nowrap; }
+  .stat-num { font-size: 9.5px; }
+  .mini-bar { width: 100%; min-width: 22px; height: 4px; }
+  #hud-right { top: calc(74px + var(--safe-t)); }
+}
+@media (max-height: 520px) and (pointer: coarse) {
+  #hud-left { max-width: 330px; }
+  #hud-right { top: calc(5px + var(--safe-t)); left: auto; }
+}
+
+/* ==================== MOBILE: MINIMAP ON THE RIGHT ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  .zone-panel { grid-column: 1; grid-row: 1; justify-self: start; max-width: calc(100vw - 150px); }
+  .minimap-panel { grid-column: 2; grid-row: 1; justify-self: end; }
+  .quick-actions { grid-column: 2; grid-row: 2; justify-self: end; }
+}
+
+/* ==================== MOBILE: MINIMAP TOUCHES THE TOP-RIGHT CORNER ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  #hud-right { top: calc(5px + var(--safe-t)); }
+  .zone-panel { margin-top: 69px; }
+  .minimap-panel { margin-top: 0; }
+  #hud-left {
+    max-width: calc(100vw - 135px - var(--safe-l) - var(--safe-r));
+    overflow: hidden;
+  }
+  .stat-pill { overflow: hidden; }
+}
+@media (max-height: 520px) and (pointer: coarse) {
+  .zone-panel { margin-top: 0; }
+  #hud-left { max-width: 330px; }
+}
+
+/* ==================== MOBILE: NO STAT LABELS + BUTTON ROW RAISED UNDER STATUS BAR ==================== */
+@media (max-width: 760px), (max-height: 520px) and (pointer: coarse) {
+  .stat-label { display: none; }
+  .stat-pill { min-height: 18px; align-items: center; }
+  .btn-label { display: none; }
+
+  #hud-right { top: calc(5px + var(--safe-t)); }
+  .minimap-panel { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+  .quick-actions {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 58px;
+  }
+  .quick-actions .wood-btn { padding: 4px 9px; font-size: 13px; }
+  .zone-panel { grid-column: 1; grid-row: 2; margin-top: 0; max-width: calc(100vw - 140px); }
+}
+@media (max-height: 520px) and (pointer: coarse) {
+  .btn-label { display: inline; }
+  .quick-actions { margin-top: 0; flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* ==================== GAME OVER ==================== */
+.title-ribbon.danger { background: #b83232; }
+.go-emoji { font-size: 40px; margin: 2px 0 4px; }
+.gameover-card .modal-title { color: #a62626; }
 </style>
 </head>
 <body>
@@ -1543,10 +1749,10 @@ html, body { height: 100%; }
 
       <div class="quick-actions">
         <button id="btn-handbook" class="wood-btn" title="Sổ Tay Link UEH (Phím B)">
-          📖 Sổ Tay <span id="handbook-badge" class="badge">0</span>
+          📖<span class="btn-label"> Sổ Tay</span> <span id="handbook-badge" class="badge">0</span>
         </button>
         <button id="btn-quest" class="wood-btn" title="Hành Trình & Chỉ Đường (Phím Q)">
-          🗺️ Hành Trình
+          🗺️<span class="btn-label"> Hành Trình</span>
         </button>
         <button id="btn-sound" class="wood-btn icon-only" title="Bật/Tắt nhạc nền">🔊</button>
         <button id="btn-help" class="wood-btn icon-only" title="Hướng dẫn">❓</button>
@@ -1746,9 +1952,34 @@ html, body { height: 100%; }
           <li><b>Tương tác:</b> Lại gần NPC (dấu <b>!</b>), Rương hoặc Chó/Mèo rồi bấm <code>E</code> / <code>Space</code> hoặc <b>click trực tiếp</b>.</li>
           <li><b>Mở Rương Kinh Nghiệm:</b> Xong câu hỏi mỗi khu để mở Rương lấy Bí kíp & Link UEH chính thống.</li>
           <li><b>Sổ Tay (<code>B</code>) & Chỉ Đường (<code>Q</code>):</b> Xem lại link UEH bất cứ lúc nào hoặc bật la bàn dẫn đường.</li>
+          <li><b>Chỉ số:</b> 💰 Ví tiền · ⚡ Tinh thần (0–100) · 🧭 Thạo phố (XP). Chọn đúng thì tăng, chọn sai thì giảm.</li>
         </ul>
         <div class="modal-footer-row" style="justify-content:flex-end;">
           <button id="btn-close-help-2" class="primary-btn small-btn">Đi Thôi!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== GAME OVER MODAL ==================== -->
+    <div id="gameover-modal" class="overlay-backdrop hidden">
+      <div class="ending-card wood-panel gameover-card">
+        <div class="title-ribbon danger">GAME OVER</div>
+        <div id="go-emoji" class="go-emoji">💸</div>
+        <h2 id="go-title" class="modal-title">Cháy Túi Giữa Sài Gòn</h2>
+        <p id="go-desc" class="ending-desc"></p>
+        <div class="ending-stats" style="grid-template-columns:repeat(3,1fr);">
+          <div class="end-stat"><span>💰 Ví tiền</span><strong id="go-money"></strong></div>
+          <div class="end-stat"><span>⚡ Tinh thần</span><strong id="go-mood"></strong></div>
+          <div class="end-stat"><span>🧭 Thạo phố</span><strong id="go-xp"></strong></div>
+        </div>
+        <div class="chest-tips-box" style="text-align:left;">
+          <h4>💡 Rút kinh nghiệm cho lần sau</h4>
+          <ul id="go-tips" style="padding-left:18px;font-size:13px;line-height:1.55;"></ul>
+        </div>
+        <div id="go-links" class="ending-quick-links"></div>
+        <div class="ending-actions">
+          <button id="btn-go-retry" class="primary-btn small-btn">🔄 Thử Lại Hành Trình</button>
+          <button id="btn-go-new" class="secondary-btn small-btn">🧑‍🎨 Tạo Nhân Vật Mới</button>
         </div>
       </div>
     </div>
@@ -4511,6 +4742,7 @@ window.World = (function () {
   let worldTime = 0;
   let floatingTexts = [];
   let pendingEndingCheck = false;
+  let pendingGameOver = null;
 
   // Typewriter
   let typewriterTimer = null;
@@ -4665,7 +4897,7 @@ window.World = (function () {
     return true;
   }
 
-  function openSimpleDialogue({ speaker, role, zone, portrait, lines, onComplete }) {
+  function openSimpleDialogue({ speaker, role, zone, portrait, lines, onComplete, finishLabel }) {
     activeModal = "dialogue";
     dialogueModal.classList.remove("hidden");
     dialogueSpeaker.textContent = fmtText(speaker);
@@ -4681,7 +4913,7 @@ window.World = (function () {
     function showLine() {
       setContinueVisible(false);
       typeText(lines[lineIndex], () => {
-        btnDialogueNext.textContent = lineIndex < lines.length - 1 ? "Tiếp tục ▶" : "Khám phá ngay! 🚀";
+        btnDialogueNext.textContent = lineIndex < lines.length - 1 ? "Tiếp tục ▶" : (finishLabel || "Khám phá ngay! 🚀");
         setContinueVisible(true);
       });
     }
@@ -4802,7 +5034,7 @@ window.World = (function () {
         addFloatingText(player.x, player.y - 34, `${sign}${choice.money}k`, choice.money > 0 ? "#4ade80" : "#ff6b6b");
       }
       if (choice.mood) {
-        state.mood = Math.max(10, Math.min(100, state.mood + choice.mood));
+        state.mood = Math.max(0, Math.min(100, state.mood + choice.mood));
         const sign = choice.mood > 0 ? "+" : "";
         deltaText.push(`⚡ ${sign}${choice.mood}`);
         addFloatingText(player.x, player.y - 52, `${sign}${choice.mood} ⚡`, choice.mood > 0 ? "#fde047" : "#fb923c");
@@ -4821,6 +5053,8 @@ window.World = (function () {
       state.completedNpcs[npc.id] = true;
       updateHUD();
       saveGame();
+      if (state.money <= 0) pendingGameOver = "money";
+      else if (state.mood <= 0) pendingGameOver = "mood";
 
       if (zone && zone.chestId) {
         const chest = DATA.chests.find((c) => c.id === zone.chestId);
@@ -4841,10 +5075,15 @@ window.World = (function () {
       dialogueFeedback.innerHTML = `${deltaStr}💡 <b>Ghi nhớ UEH:</b> ${fmtText(choice.lesson)}`;
       dialogueFeedback.classList.remove("hidden");
 
-      btnDialogueNext.textContent = "Đi tiếp ✓";
+      btnDialogueNext.textContent = pendingGameOver ? "Chuyện gì xảy ra tiếp... ▶" : "Đi tiếp ✓";
       btnDialogueNext.onclick = () => {
         SFX.click();
         closeDialogue();
+        if (pendingGameOver) {
+          const reason = pendingGameOver;
+          pendingGameOver = null;
+          setTimeout(() => openGameOver(reason), 200);
+        }
       };
       setContinueVisible(true);
     });
@@ -4964,7 +5203,7 @@ window.World = (function () {
       pendingEndingCheck = false;
       state.endingShown = true;
       saveGame();
-      setTimeout(openEndingModal, 320);
+      setTimeout(openEndingCutscene, 320);
     }
   }
 
@@ -5124,6 +5363,116 @@ window.World = (function () {
     endingModal.classList.remove("hidden");
   }
 
+  // ==================== GOOD ENDING CUTSCENE & GAME OVER ====================
+  function getEndingTier() {
+    if (state.xp >= 280 && state.money >= 2800 && state.mood >= 80) return "legend";
+    if (state.money >= 2500) return "saver";
+    return "normal";
+  }
+
+  function openEndingCutscene() {
+    SFX.unlock();
+    const sets = {
+      legend: [
+        "Rương cuối cùng vừa mở ra... {name} đứng giữa Quảng trường UEH, nhìn lại hành trình từ Bến xe Miền Tây mà thấy như mơ.",
+        "Né cò trọ, né việc nhẹ lương cao, giữ ví chắc tay, biết đủ cổng chính thống từ student.ueh.edu.vn tới vieclam.ueh.edu.vn. Sài Gòn giờ là nhà thứ hai rồi!",
+        "Chiếc UEH Shuttle Bus lại chạy ngang qua, bíp bíp chào {name}. Năm cuối này, UEHer Mekong sẽ tỏa sáng!"
+      ],
+      saver: [
+        "Mở xong Rương cuối cùng, {name} thở phào: ví vẫn còn dày, đầu óc đã tỉnh táo hơn hẳn so với lúc xuống xe ở Bến xe Miền Tây.",
+        "Có mấy lần suýt ngã, nhưng nhờ DSA, link chính thống và mấy bé chó mèo ở UEH Valley mà mọi thứ đều ổn. Sẵn sàng cho năm cuối rồi!"
+      ],
+      normal: [
+        "Rương cuối cùng đã mở. {name} ngồi xuống băng ghế ở Quảng trường UEH, nghĩ lại những lần vấp ngã trên đường.",
+        "Không sao cả, mỗi cú vấp là một bài học. Giờ {name} đã biết tìm ai, hỏi ở đâu và tin vào cổng nào của UEH. Sài Gòn bớt đáng sợ hơn nhiều rồi!"
+      ]
+    };
+    const tier = getEndingTier();
+    openSimpleDialogue({
+      speaker: "{name}",
+      role: "SV năm cuối UEH Mekong → TP.HCM",
+      zone: "Kết thúc hành trình · UEH Valley",
+      portrait: "player",
+      lines: sets[tier],
+      finishLabel: "Nhận chứng nhận 🏆",
+      onComplete: openEndingModal
+    });
+  }
+
+  const GAMEOVER_INFO = {
+    money: {
+      emoji: "💸",
+      title: "Cháy Túi Giữa Sài Gòn",
+      desc: "Ví của {name} đã sạch bách. Mới đặt chân lên thành phố mà phải đếm từng đồng, mệt thật. Nhưng đừng nản, nhiều bạn Mekong cũng từng vấp y như vậy rồi mới thạo phố!",
+      tips: [
+        "Luôn kiểm tra giá trên app hoặc đi xe buýt/UEH Shuttle Bus thay vì nhận giá trên trời.",
+        "Không chuyển cọc hay đóng phí giữ suất khi chưa xem phòng hoặc chưa xác thực nơi tuyển dụng.",
+        "Tìm việc part-time uy tín tại vieclam.ueh.edu.vn và hỏi DSA khi cần hỗ trợ."
+      ],
+      links: [
+        { label: "💼 vieclam.ueh.edu.vn", url: "https://vieclam.ueh.edu.vn/" },
+        { label: "🤝 dsa.ueh.edu.vn", url: "https://dsa.ueh.edu.vn/" }
+      ]
+    },
+    mood: {
+      emoji: "😵‍💫",
+      title: "Kiệt Sức & Nhớ Nhà",
+      desc: "Tinh thần của {name} đã cạn kiệt. Ở thành phố mới, một mình gánh mọi thứ rất dễ quá tải, và đó không phải lỗi của bạn. Nghỉ một chút rồi bắt đầu lại nhé.",
+      tips: [
+        "Đặt lịch tham vấn tâm lý 1:1 miễn phí tại hotro.ueh.edu.vn/yc (DSA).",
+        "Hotline DSA: 028 7306 1976. Ngoài đời, nếu thấy quá tải hãy nói chuyện với người thân hoặc bạn bè.",
+        "Tham gia CLB/đồng hương tại youth.ueh.edu.vn để có thêm bạn đồng hành."
+      ],
+      links: [
+        { label: "💚 hotro.ueh.edu.vn/yc", url: "https://hotro.ueh.edu.vn/yc" },
+        { label: "🌟 youth.ueh.edu.vn", url: "https://youth.ueh.edu.vn/" }
+      ]
+    }
+  };
+
+  function openGameOver(reason) {
+    const info = GAMEOVER_INFO[reason] || GAMEOVER_INFO.money;
+    SFX.warn();
+    activeModal = "gameover";
+    clickTarget = null;
+    compassTarget = null;
+    document.getElementById("go-emoji").textContent = info.emoji;
+    document.getElementById("go-title").textContent = info.title;
+    document.getElementById("go-desc").textContent = fmtText(info.desc);
+    document.getElementById("go-money").textContent = formatMoney(state.money);
+    document.getElementById("go-mood").textContent = Math.max(0, state.mood) + "/100";
+    document.getElementById("go-xp").textContent = state.xp + " XP";
+    document.getElementById("go-tips").innerHTML = info.tips.map((t) => "<li>" + t + "</li>").join("");
+    document.getElementById("go-links").innerHTML = info.links
+      .map((l) => '<a class="quick-link-pill" href="' + l.url + '" target="_blank" rel="noopener noreferrer">' + l.label + " ↗</a>")
+      .join("");
+    // Lượt chơi đã thua: xóa lưu để không "Tiếp tục" vào trạng thái hết sạch
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    document.getElementById("btn-continue-game").classList.add("hidden");
+    document.getElementById("gameover-modal").classList.remove("hidden");
+  }
+
+  document.getElementById("btn-go-retry").addEventListener("click", () => {
+    SFX.click();
+    document.getElementById("gameover-modal").classList.add("hidden");
+    const prof = { ...state.profile };
+    draftProfile = prof;
+    inputPlayerName.value = prof.name;
+    enterWorld(false);
+  });
+
+  document.getElementById("btn-go-new").addEventListener("click", () => {
+    SFX.click();
+    document.getElementById("gameover-modal").classList.add("hidden");
+    hudLeft.classList.add("hidden");
+    hudRight.classList.add("hidden");
+    controlsBar.classList.add("hidden");
+    mobileControls.classList.add("hidden");
+    compassTarget = null;
+    titleScreen.classList.remove("hidden");
+    activeModal = "title";
+  });
+
   // ==================== INTERACTABLE DETECTION ====================
   function findNearestInteractable() {
     const range = 58;
@@ -5211,7 +5560,7 @@ window.World = (function () {
       return;
     }
 
-    if (k === "escape" && activeModal && activeModal !== "title") {
+    if (k === "escape" && activeModal && activeModal !== "title" && activeModal !== "gameover") {
       if (activeModal === "chest") closeChestModal();
       else {
         handbookModal.classList.add("hidden");
